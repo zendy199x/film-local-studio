@@ -1,0 +1,14 @@
+# v3.5.0 — Reference-derived Art Direction
+
+## Observations from the three supplied videos
+
+27 frame sampling positions were inspected (nine per video). 57c3: muted stone village, strong simplified faces, matte wool and dark fur, red scarf as visual motif; cool outdoor palette versus warm highlights. 66e5: sharply designed silhouettes and facial planes, restrained grays/blues, wet street reflections, repeated fixed spatial composition, expressive posture. 9b0e: graphic character shapes, natural warm/cool contrast, richly staged environments, montage of tasks, expressive close-ups and a red box as emotional motif. These are visual observations, not a claim about the original authors' model, exact pipeline or soundtrack. The reference films differ somewhat in rendering treatment; use their common art grammar rather than copy their character designs, story, logos or music.
+
+## Production policy
+
+- Keep one visual language throughout: graphic silhouettes, sculptural facial planes, designed hair/fur clumps, matte painterly surfaces, restrained palette, cinematic spatial depth. Avoid accidental photorealism or glossy toy CGI when the preset is selected.
+- User-editable `film-preset.json` and the HTML default fields carry the same content. Blank visualStyle delegates style to the Blueprint; custom style is respected. The generated prompt instructs the director to copy nonblank visualStyle to root style verbatim. The server resolves the style before preview/preflight/submit when Film Brief matching is enabled. CLI import without a Film Brief uses root style as supplied.
+- `lockedArtDirection` is included in image assets, shot prompts and Vision QA. No additional unverified engine endpoints. Context-only reference images are explicitly separated from identity references in the QA request. First approved character portrait is a style anchor for other images and applicable video candidates. It is not added to image generation input as a different character.
+- `crossShotDirection` assesses adjacent shots even if locations change; the previous tail is context, current head is the candidate. Different framing, cast, setting and motivated lighting are allowed. This catches possible style drift, but is not a deterministic style match or a full temporal evaluation. Additional QA requests increase runtime. Rejected cross-shot checks block delivery for review instead of silently accepting them.
+- Style policy changes invalidate old checkpoints; use a new project ID to rerender or finish old jobs in the old version. Existing project exports are not deleted. The revision dependency rules still apply; different art direction requires a new render.
+- No changes to licensed music permissions, subtitles, output options, Node/NVM, pnpm, model requirements or provider selection. Audio and lip-sync still need actual rendering and review.

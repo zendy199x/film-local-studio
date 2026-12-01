@@ -1,0 +1,103 @@
+- generic [ref=e2]:
+  - complementary [ref=e3]:
+    - generic [ref=e5]:
+      - strong [ref=e6]:
+        - text: Firm Local
+        - generic [ref=e7]: Studio
+      - generic [ref=e8]: LOCAL AI · v4.1.0
+    - generic [ref=e9]: Production workspace
+    - navigation "Các bước sản xuất" [ref=e10]:
+      - button "01 Film brief" [ref=e11] [cursor=pointer]:
+        - generic [ref=e12]: "01"
+        - text: Film brief
+      - button "02 Generate video" [ref=e13] [cursor=pointer]:
+        - generic [ref=e14]: "02"
+        - text: Generate video
+      - button "03 Production 0" [active] [ref=e15] [cursor=pointer]:
+        - generic [ref=e16]: "03"
+        - text: Production
+        - generic [ref=e17]: "0"
+      - button "04 Review & retake" [ref=e18] [cursor=pointer]:
+        - generic [ref=e19]: "04"
+        - text: Review & retake
+      - button "05 Film library" [ref=e20] [cursor=pointer]:
+        - generic [ref=e21]: "05"
+        - text: Film library
+    - generic [ref=e22]:
+      - generic [ref=e23]: Local services
+      - generic [ref=e24]:
+        - strong [ref=e25]: Phosphene
+        - paragraph [ref=e26]: Phosphene 5.0.108 · free · idle
+      - generic [ref=e27]:
+        - strong [ref=e28]: Ollama
+        - paragraph [ref=e29]: Sẵn sàng
+      - generic [ref=e30]:
+        - strong [ref=e31]: ComfyUI / Wan
+        - paragraph [ref=e32]: Chưa kết nối · tùy chọn
+      - button "Kiểm tra kết nối" [ref=e33] [cursor=pointer]:
+        - generic [aria-hidden] [ref=e34]: ↻
+  - main [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - generic [ref=e39]: Firm Local Studio
+        - generic [ref=e41]: WORKSPACE / 03
+        - heading "Production" [level=1] [ref=e193]
+        - paragraph [ref=e43]: Theo dõi hàng đợi, tiến trình và log
+      - generic [ref=e44]:
+        - generic [ref=e45]: Studio online
+        - generic [ref=e46]: "Provider: hybrid · FPS: repeat · Apple M1 Max · 64 GB · 10 CPU · 32 GPU"
+        - generic [ref=e47]:
+          - generic [ref=e48]: ✓ Đã khôi phục bản nháp
+          - button "Đặt lại toàn bộ mặc định" [ref=e49] [cursor=pointer]
+    - region "Tổ hợp AI theo dự án" [ref=e50]:
+      - generic [ref=e51]:
+        - generic [ref=e52]: Production engine stack
+        - heading "Tổ hợp AI cho dự án" [level=2] [ref=e53]
+        - paragraph [ref=e54]: Chọn trực tiếp trên web. Không cần sửa ENV hay khởi động lại Studio.
+        - generic [ref=e55]:
+          - generic [ref=e56]: Phosphene · media
+          - generic [ref=e57]: Ollama · QA
+          - generic [ref=e58]: ComfyUI · Wan
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - text: Chế độ sản xuất
+          - combobox "Chế độ sản xuất" [ref=e61]:
+            - option "Phosphene + Ollama — Hybrid (khuyến nghị)" [selected]
+            - option "Phosphene Only"
+            - option "Phosphene + Ollama + ComfyUI / Wan"
+            - option "Phosphene + ComfyUI / Wan"
+            - option "Ollama Only — lập kế hoạch / revision"
+        - generic [ref=e62]: Phosphene tạo media, Ollama kiểm tra hình ảnh và chọn take.
+    - generic [ref=e195]:
+      - generic [ref=e196]:
+        - generic [ref=e197]:
+          - heading "Hàng đợi sản xuất" [level=2] [ref=e198]
+          - paragraph [ref=e199]: Log, phần trăm, ETA và trạng thái provider cập nhật tự động mỗi giây. Khi provider bận, Studio chỉ đợi job bên ngoài và tự chạy tiếp; Pause và Cancel giữ checkpoint, còn Delete xóa vĩnh viễn dữ liệu của job sau khi provider đã dừng.
+        - generic [ref=e200]: "03"
+      - generic [ref=e201]:
+        - generic [ref=e202]:
+          - generic [ref=e203]:
+            - strong [ref=e204]: "0"
+            - generic [ref=e205]: Đang chạy
+          - generic [ref=e206]:
+            - strong [ref=e207]: "0"
+            - generic [ref=e208]: Cần xử lý
+          - generic [ref=e209]:
+            - strong [ref=e210]: "0"
+            - generic [ref=e211]: Hoàn tất
+          - generic [ref=e212]:
+            - strong [ref=e213]: "0"
+            - generic [ref=e214]: Tổng job
+        - generic [ref=e215]:
+          - generic [ref=e216]:
+            - text: Tìm job
+            - searchbox "Tìm job" [ref=e217]
+          - generic [ref=e218]:
+            - button "Tất cả" [ref=e219] [cursor=pointer]
+            - button "Đang chạy" [ref=e220] [cursor=pointer]
+            - button "Cần xử lý" [ref=e221] [cursor=pointer]
+            - button "Xong" [ref=e222] [cursor=pointer]
+            - button "Xóa job đã xong" [disabled] [ref=e223]
+      - group [ref=e224]:
+        - generic "4 checkpoint project đang mở" [ref=e225] [cursor=pointer]
+      - paragraph [ref=e227]: Chưa có yêu cầu sản xuất. Tạo phim ở bước 02 để theo dõi tiến trình.

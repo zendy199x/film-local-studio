@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "id": "lantern-of-hope",
+  "title": "A Lantern for the Last Train",
+  "style": "Original stylized cinematic animation, painterly surfaces, expressive sculpted faces, warm amber practical lights and cool shadows, restrained natural motion, subtle depth of field, filmic contrast",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "imageEngine": "flux3",
+  "quality": "standard",
+  "usage": "personal",
+  "characters": [
+    {
+      "id": "lin",
+      "description": "Young adult woman, short black wavy hair, olive skin, round expressive dark eyes, slender build, tiny teal scarf",
+      "voice": "serena"
+    },
+    {
+      "id": "keeper",
+      "description": "Elderly male station keeper, silver hair, long gentle face, gray wool coat and brass glasses",
+      "voice": "aiden"
+    },
+    {
+      "id": "child",
+      "description": "Small child, dark straight hair, round face, yellow raincoat, red knitted hat",
+      "voice": "vivian"
+    }
+  ],
+  "locations": [
+    {
+      "id": "station",
+      "description": "Old railway station, tiled platform, brass station clock, ticket window on left, teal iron columns, warm lamps, rainy blue night beyond tracks"
+    },
+    {
+      "id": "market",
+      "description": "Covered night market, awning with raindrops, warm hanging lights, red fabric stalls, cobbled path"
+    },
+    {
+      "id": "workshop",
+      "description": "Small lantern workshop, oak workbench by rain-streaked window, yellow lamp on left, shelves of folded paper and spool of copper wire"
+    },
+    {
+      "id": "platform",
+      "description": "Station platform at night, tracks to the right, teal columns, bench under old brass clock, warm lamps and cool mist"
+    }
+  ],
+  "music": {
+    "mode": "none"
+  },
+  "shots": [
+    {
+      "id": "s001",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "station",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "insert",
+      "camera": "low tracking",
+      "action": "Lin rushes past a puddle carrying a cracked paper lantern",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Wet footsteps, distant train bell",
+      "engine": "h3"
+    },
+    {
+      "id": "s002",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "station",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "wide",
+      "camera": "slow dolly forward",
+      "action": "Lin reaches the station as the last train disappears",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Train rolling away, rain",
+      "engine": "h3"
+    },
+    {
+      "id": "s003",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "station",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "close-up",
+      "camera": "static",
+      "action": "Lin looks down at the cracked lantern in her hands",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Rain on canopy, quiet breath",
+      "engine": "h3"
+    },
+    {
+      "id": "s004",
+      "seconds": 3,
+      "cast": [
+        "keeper"
+      ],
+      "location": "station",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "medium",
+      "camera": "slow push in",
+      "action": "The keeper shuts the ticket window then notices Lin",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Wooden shutter, clock tick",
+      "engine": "h3"
+    },
+    {
+      "id": "s005",
+      "seconds": 4,
+      "cast": [
+        "lin",
+        "keeper"
+      ],
+      "location": "station",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "over the shoulder",
+      "camera": "static",
+      "action": "The keeper gently points toward the dark platform",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Low rain ambience",
+      "engine": "ltx",
+      "dialogue": {
+        "speaker": "keeper",
+        "text": "Someone is still waiting.",
+        "translation": "Vẫn còn người đang đợi.",
+        "style": "warm",
+        "lead": 0.3
+      }
+    },
+    {
+      "id": "s006",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "station",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "reaction close-up",
+      "camera": "slow push in",
+      "action": "Lin listens, then looks toward the broken lantern",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Soft room tone",
+      "engine": "h3"
+    },
+    {
+      "id": "s007",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "market",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "wide",
+      "camera": "lateral tracking",
+      "action": "Lin moves through the closing market stalls",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Awning rain, distant cart wheels",
+      "engine": "h3"
+    },
+    {
+      "id": "s008",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "market",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "insert",
+      "camera": "static",
+      "action": "Lin searches a small pocket and finds only a few coins",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Coin clink, cloth rustle",
+      "engine": "h3"
+    },
+    {
+      "id": "s009",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "market",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "medium",
+      "camera": "gentle pan",
+      "action": "Lin notices discarded colored paper beside a stall",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Paper flap, rain",
+      "engine": "h3"
+    },
+    {
+      "id": "s010",
+      "seconds": 2,
+      "cast": [
+        "lin"
+      ],
+      "location": "market",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "macro insert",
+      "camera": "static",
+      "action": "Lin picks up a clean sheet of golden paper",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Paper lift and rustle",
+      "engine": "h3"
+    },
+    {
+      "id": "s011",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "establishing wide",
+      "camera": "slow push in",
+      "action": "Lin opens the workshop door and sets the lantern on the bench",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Door chime, rain",
+      "engine": "h3"
+    },
+    {
+      "id": "s012",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "overhead insert",
+      "camera": "static",
+      "action": "Lin arranges paper, thin wire and a small safe electric bulb",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Tools tap wood",
+      "engine": "h3"
+    },
+    {
+      "id": "s013",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "close-up hands",
+      "camera": "side tracking",
+      "action": "Lin carefully folds one side of the lantern",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Paper crease, clock tick",
+      "engine": "h3"
+    },
+    {
+      "id": "s014",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "medium close-up",
+      "camera": "static",
+      "action": "Lin tries the light and sees it flicker out",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Switch click, soft electrical click",
+      "engine": "h3"
+    },
+    {
+      "id": "s015",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "reaction close-up",
+      "camera": "slow push in",
+      "action": "Lin closes her eyes briefly and steadies her breath",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Rain and soft exhale",
+      "engine": "h3"
+    },
+    {
+      "id": "s016",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "macro insert",
+      "camera": "static",
+      "action": "Lin reconnects a loose low-voltage bulb connector",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Plastic connector click",
+      "engine": "h3"
+    },
+    {
+      "id": "s017",
+      "seconds": 4,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "close-up",
+      "camera": "slow pull back",
+      "action": "Golden light fills the restored lantern and Lin smiles",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Gentle switch click, rain",
+      "engine": "h3"
+    },
+    {
+      "id": "s018",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "workshop",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "wide",
+      "camera": "static",
+      "action": "Lin wraps the lantern in a cloth and heads to the door",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Cloth rustle, footsteps",
+      "engine": "h3"
+    },
+    {
+      "id": "s019",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "market",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "tracking medium",
+      "camera": "side tracking",
+      "action": "Lin runs under the awnings with the glowing lantern",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Quick wet footsteps",
+      "engine": "h3"
+    },
+    {
+      "id": "s020",
+      "seconds": 3,
+      "cast": [
+        "child"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "wide",
+      "camera": "slow push in",
+      "action": "A child waits alone on the bench, watching rain",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Wind and distant rails",
+      "engine": "h3"
+    },
+    {
+      "id": "s021",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "medium",
+      "camera": "tracking forward",
+      "action": "Lin approaches the bench and slows down",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Footsteps slow, rain",
+      "engine": "h3"
+    },
+    {
+      "id": "s022",
+      "seconds": 3,
+      "cast": [
+        "child"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "reaction close-up",
+      "camera": "static",
+      "action": "The child looks up with surprise",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Quiet station air",
+      "engine": "h3"
+    },
+    {
+      "id": "s023",
+      "seconds": 3,
+      "cast": [
+        "lin"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "insert",
+      "camera": "static",
+      "action": "Lin lifts the cloth to reveal the warm glowing lantern",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Cloth and paper rustle",
+      "engine": "h3"
+    },
+    {
+      "id": "s024",
+      "seconds": 4,
+      "cast": [
+        "lin",
+        "child"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "medium two-shot",
+      "camera": "slow arc",
+      "action": "Lin offers the lantern to the child",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Soft rain on roof",
+      "engine": "ltx",
+      "dialogue": {
+        "speaker": "lin",
+        "text": "I made this for you.",
+        "translation": "Chị làm cái này cho em.",
+        "style": "warm",
+        "lead": 0.3
+      }
+    },
+    {
+      "id": "s025",
+      "seconds": 4,
+      "cast": [
+        "child"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "close-up",
+      "camera": "gentle push in",
+      "action": "The child holds the lantern and smiles with relief",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Station air",
+      "engine": "ltx",
+      "dialogue": {
+        "speaker": "child",
+        "text": "It is beautiful.",
+        "translation": "Nó đẹp quá.",
+        "style": "warm",
+        "lead": 0.3
+      }
+    },
+    {
+      "id": "s026",
+      "seconds": 3,
+      "cast": [
+        "keeper"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "medium",
+      "camera": "static",
+      "action": "The keeper watches from under the clock with a proud smile",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Clock and distant train rumble",
+      "engine": "h3"
+    },
+    {
+      "id": "s027",
+      "seconds": 4,
+      "cast": [
+        "lin",
+        "child"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "wide",
+      "camera": "slow pull back",
+      "action": "Warm lantern light illuminates Lin and the child as the rain eases",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Distant train and rain",
+      "engine": "h3"
+    },
+    {
+      "id": "s028",
+      "seconds": 3,
+      "cast": [
+        "child"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "insert",
+      "camera": "static",
+      "action": "The child lifts the lantern and its golden paper glows",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Paper creak and soft wind",
+      "engine": "h3"
+    },
+    {
+      "id": "s029",
+      "seconds": 4,
+      "cast": [
+        "lin"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "reaction close-up",
+      "camera": "static",
+      "action": "Lin looks at the child with quiet happiness",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Soft room tone",
+      "engine": "h3"
+    },
+    {
+      "id": "s030",
+      "seconds": 5,
+      "cast": [
+        "lin",
+        "child",
+        "keeper"
+      ],
+      "location": "platform",
+      "wardrobe": "Lin tan rain jacket and teal scarf; keeper gray wool coat and brass glasses; child yellow raincoat and red knit hat",
+      "framing": "wide final shot",
+      "camera": "slow pull back",
+      "action": "The three figures wait together beneath the station lamps",
+      "lighting": "Warm amber practical lamps, cool blue rain fill, match geography and light direction",
+      "sound": "Approaching train rumble, gentle rain",
+      "engine": "h3"
+    }
+  ]
+}

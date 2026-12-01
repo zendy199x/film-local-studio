@@ -1,0 +1,270 @@
+- generic [ref=e2]:
+  - complementary [ref=e3]:
+    - generic [ref=e5]:
+      - strong [ref=e6]:
+        - text: Firm Local
+        - generic [ref=e7]: Studio
+      - generic [ref=e8]: LOCAL AI · v4.1.0
+    - generic [ref=e9]: Production workspace
+    - navigation "Các bước sản xuất" [ref=e10]:
+      - button "01 Film brief" [ref=e11] [cursor=pointer]:
+        - generic [ref=e12]: "01"
+        - text: Film brief
+      - button "02 Generate video" [ref=e13] [cursor=pointer]:
+        - generic [ref=e14]: "02"
+        - text: Generate video
+      - button "03 Production 0" [ref=e15] [cursor=pointer]:
+        - generic [ref=e16]: "03"
+        - text: Production
+        - generic [ref=e17]: "0"
+      - button "04 Review & retake" [ref=e18] [cursor=pointer]:
+        - generic [ref=e19]: "04"
+        - text: Review & retake
+      - button "05 Film library" [ref=e20] [cursor=pointer]:
+        - generic [ref=e21]: "05"
+        - text: Film library
+    - generic [ref=e22]:
+      - generic [ref=e23]: Local services
+      - generic [ref=e24]:
+        - strong [ref=e25]: Phosphene
+        - paragraph [ref=e26]: Đang kiểm tra…
+      - generic [ref=e27]:
+        - strong [ref=e28]: Ollama
+        - paragraph [ref=e29]: Đang kiểm tra…
+      - generic [ref=e30]:
+        - strong [ref=e31]: ComfyUI / Wan
+        - paragraph [ref=e32]: Đang kiểm tra…
+      - button "Kiểm tra kết nối" [ref=e33] [cursor=pointer]:
+        - generic [aria-hidden] [ref=e34]: ↻
+  - main [ref=e36]:
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - generic [ref=e39]: Firm Local Studio
+        - generic [ref=e41]: WORKSPACE / 01
+        - heading "Film brief" [level=1] [ref=e42]
+        - paragraph [ref=e43]: Tạo ý tưởng và chỉ đạo nghệ thuật
+      - generic [ref=e44]:
+        - generic [ref=e45]: Đang kết nối Studio…
+        - generic [ref=e46]: Đang đọc provider…
+        - generic [ref=e47]:
+          - generic [ref=e48]: ✓ Đã khôi phục bản nháp
+          - button "Đặt lại toàn bộ mặc định" [ref=e49] [cursor=pointer]
+    - region "Tổ hợp AI theo dự án" [ref=e50]:
+      - generic [ref=e51]:
+        - generic [ref=e52]: Production engine stack
+        - heading "Tổ hợp AI cho dự án" [level=2] [ref=e53]
+        - paragraph [ref=e54]: Chọn trực tiếp trên web. Không cần sửa ENV hay khởi động lại Studio.
+        - generic [ref=e55]:
+          - generic [ref=e56]: Phosphene · media
+          - generic [ref=e57]: Ollama · QA
+          - generic [ref=e58]: ComfyUI · Wan
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - text: Chế độ sản xuất
+          - combobox "Chế độ sản xuất" [disabled] [ref=e61]:
+            - option "Phosphene + Ollama — Hybrid (khuyến nghị)" [selected]
+            - option "Phosphene Only"
+            - option "Phosphene + Ollama + ComfyUI / Wan"
+            - option "Phosphene + ComfyUI / Wan"
+            - option "Ollama Only — lập kế hoạch / revision"
+        - generic [ref=e62]: Đang đọc cấu hình mặc định…
+    - generic [ref=e63]:
+      - generic [ref=e64]:
+        - generic [ref=e65]:
+          - heading "Biến ý tưởng thành một bộ phim." [level=2] [ref=e66]
+          - paragraph [ref=e67]: ChatGPT đạo diễn. Phosphene + Wan tùy chọn sản xuất. Ollama kiểm duyệt.
+        - generic [ref=e68]:
+          - generic [ref=e69]: CINEMATIC · LOCAL-FIRST
+          - button "Copy prompt cho ChatGPT →" [ref=e70] [cursor=pointer]
+      - generic [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - generic [ref=e74]:
+              - generic [ref=e75]:
+                - heading "Ý tưởng & câu chuyện" [level=2] [ref=e76]
+                - paragraph [ref=e77]: Chỉ cần nhập ý tưởng. Preset hoạt hình điện ảnh đã được điền sẵn; bạn có thể sửa hoặc xóa từng trường.
+              - generic [ref=e78]: "01"
+            - generic [ref=e79]:
+              - generic [ref=e80]:
+                - generic [ref=e81]:
+                  - text: Tên phim (tùy chọn)
+                  - textbox "Tên phim (tùy chọn)" [ref=e82]:
+                    - /placeholder: ChatGPT tự đặt
+                - generic [ref=e83]:
+                  - text: Thời lượng mục tiêu (giây)
+                  - spinbutton "Thời lượng mục tiêu (giây) Khoảng 48–72 giây · linh hoạt theo câu chuyện" [ref=e84]: "60"
+                  - generic [ref=e85]: Khoảng 48–72 giây · linh hoạt theo câu chuyện
+              - generic [ref=e86]:
+                - text: Ý tưởng / cốt truyện
+                - textbox "Ý tưởng / cốt truyện" [ref=e87]:
+                  - /placeholder: "Ví dụ: Một chú chó tìm đường về nhà trong đêm mưa, kết thúc ấm áp…"
+                  - text: "Một người thợ sửa đèn đường già sống cô độc trong một thị trấn nhỏ nằm giữa những ngọn núi. Mỗi buổi chiều, ông mặc chiếc áo khoác nâu cũ, mang theo hộp dụng cụ và đi thắp sáng từng ngọn đèn trên những con phố lát đá. Người dân vội vã đi qua mà chẳng mấy ai để ý đến ông. Một đêm mùa đông, cơn bão dữ dội khiến cả thị trấn chìm trong bóng tối. Qua cửa sổ, ông nhìn thấy một cô bé đang ôm chú chó nhỏ, sợ hãi đứng bên kia cây cầu gỗ. Dù tuổi cao và đôi chân run rẩy, ông vẫn cầm chiếc đèn dầu cuối cùng, bước ra giữa mưa gió. Ông che chở ngọn lửa bằng đôi bàn tay chai sạn, cố gắng vượt qua cây cầu đang rung chuyển để đưa cô bé và chú chó trở về an toàn. Khi đến nơi, ngọn đèn của ông vụt tắt. Cả không gian chìm vào im lặng. Bất ngờ, từng cánh cửa trong thị trấn mở ra. Những người dân xuất hiện, mỗi người mang theo một ngọn đèn nhỏ. Ánh sáng dần lan tỏa khắp con phố, tạo thành một con đường vàng ấm áp giữa màn đêm lạnh giá. Cô bé nắm lấy bàn tay ông và nhẹ nhàng nói: “You don't have to light the world alone.” Người thợ già mỉm cười, đôi mắt rưng rưng. Lần đầu tiên sau nhiều năm, ông nhận ra mình không hề cô độc. Kết thúc bằng góc máy từ từ nâng cao, cho thấy toàn bộ thị trấn lung linh ánh đèn giữa những ngọn núi phủ tuyết. Thông điệp: Những điều tử tế nhỏ bé mà chúng ta âm thầm làm mỗi ngày có thể thắp sáng cả thế giới của người khác. Bộ phim cần có mạch cảm xúc tự nhiên, mở đầu yên bình, dần trở nên căng thẳng, đạt cao trào trong cơn bão và kết thúc ấm áp. Soundtrack sử dụng một giai điệu piano chủ đạo xuyên suốt, kết hợp cello, orchestral strings và âm thanh môi trường, phát triển theo diễn biến câu chuyện. Tạo một khoảng lặng đầy cảm xúc trước khi những ngọn đèn của người dân lần lượt được thắp sáng."
+              - generic [ref=e88]:
+                - generic [ref=e89]:
+                  - text: Thể loại
+                  - textbox "Thể loại" [ref=e90]:
+                    - /placeholder: Để trống nếu muốn ChatGPT tự chọn
+                    - text: Auto — choose genre and pacing to fit the story
+                - generic [ref=e91]:
+                  - text: Phong cách hình ảnh · Art Direction Lock
+                  - textbox "Phong cách hình ảnh · Art Direction Lock Phong cách đã chọn được giữ nguyên cho toàn bộ phim khi Generate. Xóa trường này nếu muốn dùng style trong JSON." [ref=e92]:
+                    - /placeholder: Để trống nếu muốn ChatGPT tự chọn
+                    - text: "High-End Painterly Cinematic stylized 3D / illustrated 2.5D animated feature-film look based on seven locally analyzed reference films. Create original handcrafted sculptural characters with unmistakable graphic silhouettes, simplified facial planes, restrained expressive exaggeration, tactile matte cloth/paper/wood/skin/metal, subtle brush-textured color blocks and designed hair or fur clumps. Build convincing depth with composed foreground, midground and background, grounded contact shadows, dimensional light, readable value shapes and stable perspective. Choose a coherent story-led palette rather than one fixed LUT: warm practical daylight, cool negative space, low-key dusk/night or controlled saturated fantasy can appear when motivated. Hold one shape grammar, material finish, character proportion and color logic across the film. Favor clean cinematic grades, soft atmospheric depth and physically readable volume, not glossy plastic CGI, generic toy animation, hyperreal skin/fur, anime drift, flat cutouts, excessive sharpening or unstable generated detail. Never copy a reference character, plot, brand, frame, logo, caption, watermark or soundtrack; create original visual design and apply this direction to the user's idea."
+                  - generic [ref=e93]: Phong cách đã chọn được giữ nguyên cho toàn bộ phim khi Generate. Xóa trường này nếu muốn dùng style trong JSON.
+                - generic [ref=e94]:
+                  - text: Lời thoại
+                  - combobox "Lời thoại" [ref=e95]:
+                    - option "Tiếng Anh, nếu cần" [selected]
+                    - option "Không lời thoại"
+                - generic [ref=e96]:
+                  - text: Mục đích sử dụng
+                  - combobox "Mục đích sử dụng" [ref=e97]:
+                    - option "Cá nhân"
+                    - option "Thương mại" [selected]
+          - generic [ref=e98]:
+            - generic [ref=e100]:
+              - heading "Chỉ đạo nghệ thuật" [level=2] [ref=e101]
+              - paragraph [ref=e102]: Preset 7-reference v2 · Cinematic Stylized 3D · đã điền sẵn, chỉnh sửa hoặc xóa tùy ý.
+            - generic [ref=e103]:
+              - generic [ref=e104]:
+                - text: Nhân vật & ngoại hình
+                - textbox "Nhân vật & ngoại hình" [ref=e105]:
+                  - /placeholder: Đặc điểm nhận diện, trang phục, giọng nói…
+                  - text: ChatGPT designs original characters for the story. Lock face, silhouette, hair/fur pattern, body proportions, scale, signature details, wardrobe IDs and voice. Use controlled sculptural exaggeration with expressive eyes, eyebrows and mouth; keep anatomy and material behavior consistent from every angle. Create canonical portrait, full-body and both-profile references. Let emotion read through anticipation, breathing, gaze, hand shape, weight shift and a clear reaction, not only a static pose. Preserve exact prop contact and species-appropriate gait. Any age, condition or wardrobe change must be motivated and recorded. Use the active visualStyle for the medium; if the user replaces it, do not reimpose this default character medium.
+              - generic [ref=e106]:
+                - text: Bối cảnh & đạo cụ
+                - textbox "Bối cảnh & đạo cụ" [ref=e107]:
+                  - /placeholder: Địa điểm, thời gian, ánh sáng, vật thể…
+                  - text: Design a coherent world with recurring location IDs, stable geography, room layout, weather, time, light direction and practical sources. Establish the space with wide coverage before intimate angles. Compose foreground/midground/background for depth and readable action; use recurring landmarks and recurring props as visual anchors. Preserve scale, ownership, color, texture, prop state and physical distance across cuts. Allow light and palette to evolve from ordinary daylight to cool isolation, warm reunion or controlled fantasy only to serve the emotional arc. Reduce background detail when performance must read. No invented brands, accidental text, captions or watermark-like marks.
+              - generic [ref=e108]:
+                - text: Âm thanh & nhạc
+                - textbox "Âm thanh & nhạc" [ref=e109]:
+                  - /placeholder: Nhạc cảm xúc, Foley, môi trường, khoảng lặng…
+                  - text: "Design the soundtrack like an integrated film mix, not isolated effects. Anchor every audible event to visible action with material, distance and room perspective: footsteps, cloth, handling, impact, machinery, wind/rain or traffic only when motivated. Give every speaker one consistent natural voice and clear emotional pauses; keep dialogue single-speaker, intelligible and never duplicated. Use YuE2 for one original full-film instrumental score with a memorable evolving motif, purposeful transitions, dialogue-forward ducking, spatial room tone and emotional silence. Use action-synchronized Foley and ambience as layers beneath the score, not as a generic constant bed. Master 48 kHz stereo toward -14 LUFS and leave -1.5 dBTP headroom for delivery. Use roughly 3–6 LU loudness range for action/comedy, 6–10 LU for story/montage and 10–13 LU for intimate drama. Never report the intended sync or emotional result as verified without actual QA."
+              - generic [ref=e110]:
+                - text: Chỉ đạo điện ảnh
+                - textbox "Chỉ đạo điện ảnh" [ref=e111]:
+                  - /placeholder: Camera, nhịp dựng, biểu cảm, chuyển động…
+                  - text: "Tell a complete original story with a clear visual hook, desire and stakes, escalating cause and effect, turning point, earned payoff and a final wide visual echo. Alternate wide geography, medium action, precise object/contact insert, eyeline-matched OTS or profile, and expressive close reaction. Keep one dramatic beat per generated shot, with one motivated camera intention and a readable start-to-end action. Use reference-informed pacing by story need: action/comedy 1.5–3 seconds, ordinary story/montage 2–4 seconds, intimate drama or fantasy transformation 3–7+ seconds. These are planning medians, not rigid limits. Establish anticipation, contact and consequence; hold emotional reactions instead of cutting immediately. Preserve exact wardrobe, props, identity, screen direction, contact, light logic and geography. Use 3/5/10-second production windows only when they contain a complete readable beat; never overload a window. Prefer H3 Best for physical action/acting and LTX only where its capability fits. Use High + Vision + 3 accepted takes and strict anti-artifact review. Keep the active visualStyle consistent across every asset, engine and location; never copy the supplied references."
+              - generic [ref=e112]:
+                - text: Camera & ống kính
+                - textbox "Camera & ống kính" [ref=e113]: Choose motivated wide/medium/close/OTS/insert coverage with stable screen axis, readable eyelines, equivalent focal lengths and focus. Establish geography before coverage. Prefer restrained dolly, tracking, orbit or crane only when it reveals action, scale or emotion; one camera intention per shot. Use the final reaction and final wide image as anchors for the edit.
+              - generic [ref=e114]:
+                - text: Diễn xuất & chuyển động
+                - textbox "Diễn xuất & chuyển động" [ref=e115]: Use anticipation, weight transfer, breathing, contact, follow-through and a visible emotional consequence. Keep one readable action per short shot, stable anatomy and exact hand/prop contact. Time action and physical sound together. Preserve silhouette and eyeline, and let the final reaction hold long enough to understand the character's decision.
+              - generic [ref=e116]:
+                - text: Sequence & continuity
+                - textbox "Sequence & continuity" [ref=e117]: Prefer a continuous take only when the camera, framing, lighting, cast and physical state truly continue; the exact previous end frame becomes the next start frame. Use motivated cuts for scale, reaction or geography. Preserve canonical references, screen direction, wardrobe, prop ownership/state and global location logic. Never reset pose, lighting, object count or movement without an explained narrative event.
+              - generic [ref=e118]:
+                - text: Mạch truyện & cảm xúc
+                - textbox "Mạch truyện & cảm xúc" [ref=e119]: Open on a legible visual hook; establish desire, obstacle and stakes; escalate through visible cause and effect; turn through a decisive choice or contact; earn an emotional payoff; close with a final reaction or visual echo. Use recurring props, light and geography to connect the arc. Let the audience infer rather than explain everything.
+              - generic [ref=e120]:
+                - text: Nhịp dựng & chuyển cảnh
+                - textbox "Nhịp dựng & chuyển cảnh" [ref=e121]: Use match on action, purposeful inserts, clean reaction holds, consistent screen direction and montage with an emotional rhythm. Action/comedy uses 1.5–3 second shots with anticipation/contact/payoff. Story/montage uses 2–4 seconds. Drama or fantasy reveal uses 3–7+ seconds. Vary pacing inside a scene according to meaning, avoid redundant shots, abrupt resets and cuts before a key reaction becomes readable, and carry the score continuously through motivated cuts.
+              - generic [ref=e122]:
+                - text: Khán giả & sức hút
+                - textbox "Khán giả & sức hút" [ref=e123]: Original emotionally engaging animated short film for a broad audience. Prioritize clear visual storytelling, recognizable character choice and a satisfying final image over spectacle; no misleading engagement bait, copied IP, logos or visible watermark.
+            - generic [ref=e124]:
+              - checkbox "Cho phép YuE2 tạo soundtrack gốc xuyên suốt ở chất lượng tốt nhất." [checked] [ref=e125]
+              - text: Cho phép YuE2 tạo soundtrack gốc xuyên suốt ở chất lượng tốt nhất.
+            - generic [ref=e126]: "YuE2 đang bật: mọi project dùng soundtrack xuyên suốt chất lượng tốt nhất, không hạ cấp theo personal/commercial."
+            - generic [ref=e127]:
+              - button "Khôi phục preset điện ảnh" [ref=e128] [cursor=pointer]
+              - generic [ref=e129]: Giữ nguyên ý tưởng, tên phim và quyền sử dụng nhạc.
+        - generic [ref=e130]:
+          - generic [ref=e131]:
+            - generic [ref=e133]:
+              - heading "Cấu hình xuất phim" [level=2] [ref=e134]
+              - paragraph [ref=e135]: Mặc định ưu tiên chất lượng High.
+            - generic [ref=e136]:
+              - generic [ref=e137]:
+                - text: Độ phân giải
+                - combobox "Độ phân giải" [ref=e138]:
+                  - option "720p · 16:9"
+                  - option "1080p · 16:9" [selected]
+                  - option "2K QHD · 1440p · 16:9"
+                  - option "4K UHD · 16:9"
+                  - option "720p · 9:16"
+                  - option "1080p · 9:16"
+                  - option "2K QHD · 1440p · 9:16"
+                  - option "4K UHD · 9:16"
+              - generic [ref=e139]:
+                - text: FPS
+                - combobox "FPS" [ref=e140]:
+                  - option "30"
+                  - option "24"
+                  - option "60" [selected]
+                  - option "120"
+              - generic [ref=e141]:
+                - text: Phụ đề
+                - combobox "Phụ đề" [ref=e142]:
+                  - option "EN + VI" [selected]
+                  - option "English"
+                  - option "Tiếng Việt"
+                  - option "Không có"
+              - generic [ref=e143]:
+                - text: Chất lượng
+                - combobox "Chất lượng" [ref=e144]:
+                  - option "High" [selected]
+                  - option "Standard"
+                  - option "Draft"
+            - generic [ref=e146]:
+              - generic [ref=e147]: ✦
+              - generic [ref=e148]:
+                - strong [ref=e149]: Intelligent production
+                - generic [ref=e150]: Engine & hậu kỳ
+              - generic [ref=e151]: LOCAL
+            - generic [ref=e152]:
+              - text: Video engine
+              - combobox "Video engine" [ref=e153]:
+                - option "Auto · Smart routing" [selected]
+                - option "Phosphene only"
+                - option "Wan 2.2 · ưu tiên cảnh phù hợp"
+                - option "Multi-engine · so sánh take"
+            - paragraph [ref=e154]: Phosphene mặc định; Wan so sánh take cho cảnh rộng/chuyển động khi được bật.
+            - generic [ref=e155]:
+              - text: Super resolution
+              - combobox "Super resolution" [ref=e156]:
+                - option "Auto · ưu tiên ổn định" [selected]
+                - option "Lanczos · ổn định"
+                - option "AI Super Resolution · ComfyUI"
+            - paragraph [ref=e157]: Auto dùng Lanczos mặc định; bật STUDIO_AUTO_AI_UPSCALE=1 để dùng AI khi ComfyUI được bật. 2K/4K không phải native.
+            - generic [ref=e158]:
+              - text: Best take
+              - combobox "Best take" [ref=e159]:
+                - option "2 take đạt · Cinematic"
+                - option "1 take đạt · Tiết kiệm"
+                - option "3 take đạt · Ultra (High + Vision)" [selected]
+            - paragraph [ref=e160]: High + Vision mới so sánh nhiều take, trong giới hạn số lần thử của JSON.
+            - generic [ref=e163]:
+              - strong [ref=e164]: ComfyUI
+              - generic [ref=e165]: Đang kiểm tra…
+            - generic [ref=e167]:
+              - generic [ref=e168]: English
+              - generic [ref=e169]: Tiếng Việt
+              - paragraph [ref=e170]: "High: native tối thiểu 1024×576 hoặc dọc. 1080p / 2K QHD / 4K UHD là độ phân giải xuất (resize nếu nguồn nhỏ hơn), không phải AI native; 60/120 FPS phụ thuộc phương pháp trong ENV."
+            - generic [ref=e171]: Đổi tỷ lệ khung hình cần tạo lại prompt; dùng ID mới khi đổi cấu hình xuất.
+          - generic [ref=e172]:
+            - heading "ChatGPT Director" [level=2] [ref=e173]
+            - generic [ref=e174]:
+              - generic [ref=e175]:
+                - generic [ref=e176]: "1"
+                - generic [ref=e177]:
+                  - text: Copy prompt hoàn chỉnh
+                  - generic [ref=e178]: Bao gồm schema và Film Brief.
+              - generic [ref=e179]:
+                - generic [ref=e180]: "2"
+                - generic [ref=e181]:
+                  - text: Gửi vào ChatGPT
+                  - generic [ref=e182]: ChatGPT trả về một JSON.
+              - generic [ref=e183]:
+                - generic [ref=e184]: "3"
+                - generic [ref=e185]:
+                  - text: Dán JSON và Generate
+                  - generic [ref=e186]: Studio tự kiểm tra rồi sản xuất.
+            - generic [ref=e187]:
+              - button "Copy prompt cho ChatGPT →" [ref=e188] [cursor=pointer]
+              - button "Mở ChatGPT ↗" [ref=e189] [cursor=pointer]
+              - button "Tiếp tục đến Generate video →" [ref=e190] [cursor=pointer]
+            - group [ref=e191]:
+              - generic "Local Director (Ollama) — tùy chọn" [ref=e192] [cursor=pointer]

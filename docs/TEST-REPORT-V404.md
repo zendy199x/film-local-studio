@@ -1,0 +1,2 @@
+# v4.0.4 H3 Full preference
+135/135 Node tests passed on Linux Node 22.16.0 with experimental TypeScript stripping. TypeScript noEmit and dashboard JS syntax passed. H3 Full active precision is not verified by generic engine availability; choose it in Phosphene Settings and confirm the unknown row. Best disables flex, tristep, turbo and the documented v1.3 acceleration option. No macOS GPU inference or browser interaction test performed. Existing FLUX Q8 status adapter retained.

@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fitPlan,fitScore,scorePlan,scorePrompt} from '../src/soundtrack.ts';
+import {mockVoice,silence,duration,shapeMusic} from '../src/media.ts';
+import {validate} from '../src/contracts.ts';
+test('soundtrack repeat overlap covers target and rejects tiny inputs',()=>{const p=fitPlan(4,11);assert.equal(p.copies,4);assert.ok(p.source*p.copies-p.fade*(p.copies-1)>=11);assert.equal(fitPlan(20,10).copies,1);assert.throws(()=>fitPlan(.2,60));});
+test('continuous soundtrack fits real PCM, rejects silent source',()=>{const d=mkdtempSync(join(tmpdir(),'score-'));try{const src=join(d,'src.wav'),out=join(d,'out.wav');mockVoice(src,4);const p=fitScore(src,out,11);assert.equal(p.copies,4);assert.ok(Math.abs(duration(out)-11)<.02);silence(src,4);assert.throws(()=>fitScore(src,out,11),/silent/);}finally{rmSync(d,{recursive:true,force:true});}});
+test('score direction follows global timeline and dialogue',()=>{const b=validate(JSON.parse(readFileSync(new URL('../examples/studio-demo.json',import.meta.url),'utf8')));const p=scorePlan(b);assert.equal(p[0].start,0);assert.equal(p.at(-1)?.end,b.shots.reduce((a,s)=>a+s.seconds,0));assert.match(scorePrompt(b),/recurring melodic motif/);});

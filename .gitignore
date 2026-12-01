@@ -1,0 +1,38 @@
+# Local config and secrets
+.env
+.env.*
+!.env.example
+.studio-remote-token
+*.pem
+*.key
+# Dependencies and generated content
+node_modules/
+.pnpm-store/
+workspace/
+inbox/
+exports/
+coverage/
+dist/
+*.log
+*.tmp
+*.part
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+.venv/
+.venv-qa/
+# Optional ComfyUI assets and downloaded weights
+models/
+ComfyUI/
+*.safetensors
+*.gguf
+*.pth
+*.ckpt
+
+# Local architecture tools and generated reports
+/graphify-out/
+/.archify/
+/.agents/skills/graphify/
+/.agents/skills/archify/
+/.agents/skills/archify-pr/

@@ -1,0 +1,33 @@
+{
+  "name": "local-film-studio",
+  "version": "4.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.16.0 <25",
+    "pnpm": ">=10 <11"
+  },
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "start": "node scripts/start.mjs",
+    "studio": "node --env-file=.env src/main.ts",
+    "test": "node --test tests/*.test.ts tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "doctor": "pnpm run studio doctor",
+    "demo": "pnpm run studio render examples/demo.json --mock",
+    "watch": "pnpm run studio watch",
+    "dashboard": "pnpm run studio dashboard",
+    "demo:v2": "pnpm run studio render examples/studio-demo.json --mock",
+    "preflight": "pnpm run studio preflight",
+    "demo:cinematic": "pnpm run studio render examples/animatic-15s.json --mock",
+    "test:exports": "node scripts/test-export-matrix.ts",
+    "test:server": "node scripts/test-studio-server.mjs",
+    "test:smoke": "bash scripts/smoke-test.sh",
+    "render:live-example": "pnpm run studio render examples/cinematic-live-15s.json",
+    "benchmark:live": "node --env-file=.env scripts/benchmark-live.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "5.9.3"
+  }
+}

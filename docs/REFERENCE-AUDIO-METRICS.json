@@ -1,0 +1,68 @@
+{
+  "method": "mixed audio EBU R128; no music isolation, beat or semantic analysis",
+  "references": [
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_0fa6.mp4",
+      "integratedLUFS": -14.2,
+      "rangeLU": 5.7,
+      "truePeakDbTP": -0.7,
+      "detectedQuietSeconds": 0
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_157a.mp4",
+      "integratedLUFS": -14.2,
+      "rangeLU": 5.4,
+      "truePeakDbTP": 1.2,
+      "detectedQuietSeconds": 1.057
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_1bf9.mp4",
+      "integratedLUFS": -14.4,
+      "rangeLU": 6.2,
+      "truePeakDbTP": -0.7,
+      "detectedQuietSeconds": 0
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_29b6.mp4",
+      "integratedLUFS": -14.2,
+      "rangeLU": 4.6,
+      "truePeakDbTP": 0.0,
+      "detectedQuietSeconds": 0
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_2b0a.mp4",
+      "integratedLUFS": -14.1,
+      "rangeLU": 3.0,
+      "truePeakDbTP": -0.4,
+      "detectedQuietSeconds": 0
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_57c3.mp4",
+      "integratedLUFS": -14.1,
+      "rangeLU": 12.7,
+      "truePeakDbTP": -0.6,
+      "detectedQuietSeconds": 0
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_5d51.mp4",
+      "integratedLUFS": -14.1,
+      "rangeLU": 3.6,
+      "truePeakDbTP": -1.4,
+      "detectedQuietSeconds": 0
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_66e5.mp4",
+      "integratedLUFS": -14.1,
+      "rangeLU": 12.0,
+      "truePeakDbTP": -0.6,
+      "detectedQuietSeconds": 0
+    },
+    {
+      "file": "FDown.vn_Instagram_Video_Downloader_9b0e.mp4",
+      "integratedLUFS": -14.1,
+      "rangeLU": 6.3,
+      "truePeakDbTP": -0.8,
+      "detectedQuietSeconds": 0
+    }
+  ]
+}

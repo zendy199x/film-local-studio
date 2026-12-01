@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "include": [
+    "src/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,py}",
+    "scripts/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,py}"
+  ]
+}

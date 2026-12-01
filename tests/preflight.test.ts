@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validate} from '../src/contracts.ts';
+import {modelRequirements} from '../src/preflight.ts';
+const b=validate(JSON.parse(readFileSync(new URL('../examples/studio-demo.json',import.meta.url),'utf8')));
+test('preflight recommends missing Free models and distinguishes unknown readiness',()=>{const r=modelRequirements(b,{engines:{h3:{available:false},ltx:{available:true},speech:{available:false}}},{});assert.equal(r.find(x=>x.name==='Hailuo H3')?.state,'missing');assert.match(r.find(x=>x.name==='Hailuo H3')!.action,/Download/);assert.equal(r.find(x=>x.name==='LTX-2.5')?.state,'ready');assert.equal(r.find(x=>x.name==='FLUX 3 [klein]')?.state,'unknown');assert.equal(r.find(x=>x.name==='Qwen3-TTS')?.state,'missing');});
+test('downloading and missing audio capability are flagged',()=>{const x={...b,shots:b.shots.map((s,i)=>i===0?{...s,soundMode:'regenerate' as const}:s)};const r=modelRequirements(x,{}, {app_models:{locked:true},h3:{video_to_audio:false}});assert.equal(r.find(x=>x.name==='Model download')?.state,'waiting');assert.equal(r.find(x=>x.name==='H3 Add Sound')?.state,'missing');});
+test('ready H3 does not create a blocking precision confirmation',()=>{const rows=modelRequirements({...b,quality:'high'},{engines:{h3:{available:true}}},{});assert.equal(rows.find(r=>r.name==='Hailuo H3')?.state,'ready');assert.equal(rows.some(r=>r.name==='Hailuo H3 Full (BF16)'),false);assert.match(rows.find(r=>r.name==='Hailuo H3')!.action,/not verified/);});
+test('missing or unknown H3 runtime remains a genuine requirement',()=>{for(const [available,state] of [[false,'missing'],[undefined,'unknown']] as const){const rows=modelRequirements({...b,quality:'high'},{engines:{h3:{available}}},{});assert.equal(rows.find(r=>r.name==='Hailuo H3')?.state,state);}});

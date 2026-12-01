@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "paper-star",
+  "title": "A Paper Star",
+  "style": "Original stylized cinematic animation, painterly surfaces, expressive sculpted faces, warm amber practical lights and cool shadows, restrained natural motion, subtle depth of field, filmic contrast",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "imageEngine": "flux3",
+  "quality": "standard",
+  "usage": "personal",
+  "characters": [
+    {
+      "id": "mai",
+      "description": "Young adult woman, short black wavy hair, olive complexion, round expressive dark eyes, slender build, small teal scarf",
+      "voice": "serena"
+    },
+    {
+      "id": "grandpa",
+      "description": "Elderly man, silver hair, gentle brown eyes, slim face, brown knitted vest, cream shirt",
+      "voice": "aiden"
+    }
+  ],
+  "locations": [
+    {
+      "id": "workshop",
+      "description": "Small paper lantern workshop, oak workbench by rain-streaked window, yellow practical lamp on left, blue evening outside, shelves of paper stars"
+    }
+  ],
+  "music": {
+    "mode": "none"
+  },
+  "shots": [
+    {
+      "id": "s001",
+      "seconds": 3,
+      "cast": [
+        "mai"
+      ],
+      "location": "workshop",
+      "wardrobe": "Mai teal scarf and tan jacket; Grandpa brown vest and cream shirt",
+      "framing": "wide",
+      "camera": "slow push in",
+      "action": "Mai enters the workshop holding a damaged paper star",
+      "lighting": "Warm lamp from camera left, cool blue window fill, matching screen direction",
+      "sound": "Rain outside, door bell and footsteps",
+      "engine": "h3"
+    },
+    {
+      "id": "s002",
+      "seconds": 3,
+      "cast": [
+        "mai"
+      ],
+      "location": "workshop",
+      "wardrobe": "Mai teal scarf and tan jacket; Grandpa brown vest and cream shirt",
+      "framing": "insert close-up",
+      "camera": "static macro",
+      "action": "Mai places the crushed paper star on the oak table",
+      "lighting": "Warm lamp from camera left, cool blue window fill, matching screen direction",
+      "sound": "Paper rustle and soft table contact",
+      "engine": "h3"
+    },
+    {
+      "id": "s003",
+      "seconds": 3,
+      "cast": [
+        "mai",
+        "grandpa"
+      ],
+      "location": "workshop",
+      "wardrobe": "Mai teal scarf and tan jacket; Grandpa brown vest and cream shirt",
+      "framing": "medium close-up",
+      "camera": "gentle push in",
+      "action": "Grandpa looks at Mai with a gentle encouraging smile",
+      "lighting": "Warm lamp from camera left, cool blue window fill, matching screen direction",
+      "sound": "Quiet room tone",
+      "engine": "ltx",
+      "dialogue": {
+        "speaker": "grandpa",
+        "text": "We can fix it.",
+        "translation": "Chúng ta sửa được mà.",
+        "style": "warm",
+        "lead": 0.25
+      }
+    },
+    {
+      "id": "s004",
+      "seconds": 3,
+      "cast": [
+        "mai",
+        "grandpa"
+      ],
+      "location": "workshop",
+      "wardrobe": "Mai teal scarf and tan jacket; Grandpa brown vest and cream shirt",
+      "framing": "close-up of hands",
+      "camera": "slow side tracking",
+      "action": "Mai and Grandpa carefully unfold the paper and restore its shape",
+      "lighting": "Warm lamp from camera left, cool blue window fill, matching screen direction",
+      "sound": "Precise paper folds, rain ambience",
+      "engine": "h3"
+    },
+    {
+      "id": "s005",
+      "seconds": 3,
+      "cast": [
+        "mai"
+      ],
+      "location": "workshop",
+      "wardrobe": "Mai teal scarf and tan jacket; Grandpa brown vest and cream shirt",
+      "framing": "reaction close-up",
+      "camera": "slow pull back",
+      "action": "Mai smiles as the repaired star glows under the lamp",
+      "lighting": "Warm lamp from camera left, cool blue window fill, matching screen direction",
+      "sound": "Subtle lamp switch and rain ambience",
+      "engine": "h3"
+    }
+  ]
+}

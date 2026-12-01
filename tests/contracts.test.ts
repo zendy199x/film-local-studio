@@ -1,0 +1,12 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { validate, shotPrompts } from '../src/contracts.ts';
+import { srtTime } from '../src/media.ts';
+const sample = () => JSON.parse(readFileSync(new URL('../examples/demo.json', import.meta.url), 'utf8'));
+test('valid blueprint and cinematic invariants', () => { const b = validate(sample()); assert.equal(b.shots.length, 5); assert.match(shotPrompts(b, b.shots[0]).motion, /Preserve identity/); assert.match(shotPrompts(b,b.shots[0]).motion,/no extra or missing limbs/); assert.match(shotPrompts(b,b.shots[0]).motion,/no frame reset/); });
+test('duplicate shots rejected', () => { const b = sample(); b.shots.push(b.shots[0]); assert.throws(() => validate(b), /duplicate/); });
+test('unknown cast rejected', () => { const b = sample(); b.shots[0].cast = ['unknown']; assert.throws(() => validate(b), /unknown cast/); });
+test('commercial YuE2 is a valid generated-score choice without a usage acknowledgement field', () => { const b = sample(); b.usage = 'commercial'; b.music = { mode: 'yue2', style: 'piano' }; assert.equal(validate(b).usage,'commercial'); assert.equal(validate(b).music.mode,'yue2'); });
+test('local music is not blocked by usage metadata',()=>{const b=sample();b.usage='commercial';b.music={mode:'file',file:'score.wav'};assert.equal(validate(b).music.mode,'file');});
+test('subtitle timestamps', () => assert.equal(srtTime(61.234), '00:01:01,234'));

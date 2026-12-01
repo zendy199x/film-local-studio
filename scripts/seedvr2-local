@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${STUDIO_RESEARCH_PYTHON:-python3}" "$(dirname "$0")/local-research-engine.py" seedvr2 "$@"

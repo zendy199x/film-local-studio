@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {validate} from '../src/contracts.ts';
+import {filmReviewWindows,revisitReferences,productionManifest,decodedFrameGate,masterSoundGate,usedWardrobes,wardrobeAssetKey} from '../src/studio-supervisor.ts';
+import {ff,mockVideo} from '../src/media.ts';
+import {buildChatGPTPrompt} from '../src/chatgpt.ts';
+import {defaultFilmBrief} from '../src/film-brief.ts';
+import {validateDraft} from '../src/draft.ts';
+const blueprint=()=>validate(JSON.parse(readFileSync('examples/studio-demo.json','utf8')));
+test('film review windows cover every shot, preserve order and overlap at boundaries',()=>{const b=blueprint();b.shots=Array.from({length:11},(_,i)=>({...b.shots[0],id:'s'+i,seconds:2}));const w=filmReviewWindows(b);assert.deepEqual(w.map(x=>x.map(t=>t.id)),[['s0','s1','s2','s3'],['s3','s4','s5','s6','s7'],['s7','s8','s9','s10']]);assert.equal(w[2][0].start,14);});
+test('revisit memory excludes immediate previous and future shots, matches wardrobe',()=>{const b=blueprint(),s=b.shots[0];b.shots=[0,1,2,3].map(i=>({...s,id:'s'+i}));const h=b.shots.map((x,i)=>({id:x.id,picture:x.id+'.mp4',start:i*2,end:i*2+2}));assert.deepEqual(revisitReferences(b,b.shots[2],h).map(x=>x.id),['s0']);});
+test('wardrobe reference keys are stable, unique, path-safe and only used outfits are selected',()=>{const b=blueprint();const c=b.characters[0];const p=b.continuity!.profiles[c.id];p.wardrobes.second='a blue jacket';p.wardrobes.unused='red';const s=b.shots.find(s=>s.cast.includes(c.id))!;s.direction!.wardrobeIds[c.id]='second';const w=usedWardrobes(b);assert.ok(w.some(x=>x.character===c.id&&x.wardrobe==='second'));assert.ok(!w.some(x=>x.wardrobe==='unused'));assert.match(wardrobeAssetKey(c.id,'second'),/^costume-[a-f0-9]{32}$/);assert.notEqual(wardrobeAssetKey(c.id,'second'),wardrobeAssetKey(c.id,'third'));});
+test('studio role prompt and new creative fields preserve explicit blank values and selected configuration',()=>{const f={...defaultFilmBrief(),narrativeIntent:'emotional reveal',editingIntent:'',audienceIntent:'family audience'};const p=buildChatGPTPrompt('original idea',{width:2160,height:3840,fps:120},false,f);assert.match(p,/Executive producer/);assert.match(p,/emotional reveal/);assert.match(p,/"editingIntent": ""/);assert.match(p,/family audience/);assert.match(p,/2160 × 3840/);const d={version:1,savedAt:new Date().toISOString(),fields:{editingIntent:'',audienceIntent:'family'}};assert.deepEqual(validateDraft(d),d);assert.match(productionManifest(blueprint()).note,/not independent agents/);});
+test('full decode frame gate verifies actual frame count, rejects wrong count',()=>{const d=mkdtempSync(join(tmpdir(),'film-gate-'));try{const p=join(d,'movie.mp4');mockVideo(p,2);assert.equal(decodedFrameGate(p,48).actual,48);assert.throws(()=>decodedFrameGate(p,47),/frame count/);}finally{rmSync(d,{recursive:true,force:true});}});
+test('master audio gate distinguishes silent required segments from intentional silence',()=>{const d=mkdtempSync(join(tmpdir(),'audio-master-'));try{const p=join(d,'movie.mp4');ff(['-f','lavfi','-i','color=gray:s=320x180:r=24:d=2','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-t','2','-c:v','libx264','-c:a','aac',p]);const b=blueprint();b.shots=[{...b.shots[0],seconds:1,dialogue:undefined,soundMode:'native',cues:[]},{...b.shots[0],id:'silence',seconds:1,dialogue:undefined,soundMode:'silent',cues:[]}];assert.deepEqual(masterSoundGate(p,b).map(x=>x.pass),[false,true]);}finally{rmSync(d,{recursive:true,force:true});}});

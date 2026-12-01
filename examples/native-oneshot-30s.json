@@ -1,0 +1,8 @@
+{
+  "prompt": "An original handcrafted painterly stylized 3D animated short, a lone elderly gardener wearing a faded blue coat, matte painted surfaces, a small greenhouse with warm morning light. The same original gardener and unchanged clothing, greenhouse layout, and lighting throughout. The gardener quietly tends a fragile seedling. Audible natural cloth, soil, water and greenhouse ambience, no music and no dialogue.",
+  "seconds": 30,
+  "engine": "h3",
+  "quality": "high",
+  "camera": "One slow steady eye-level dolly toward the gardener, no internal cuts",
+  "beats": ["Gardener studies the wilted seedling", "He carefully loosens the soil", "He lifts a small watering can", "A thin stream waters the seedling", "He places the can down", "He smiles gently and holds the moment"]
+}

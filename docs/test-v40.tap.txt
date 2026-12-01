@@ -1,0 +1,798 @@
+TAP version 13
+# (node:16240) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: provider modes explicitly gate unavailable generation or local planning
+ok 1 - provider modes explicitly gate unavailable generation or local planning
+  ---
+  duration_ms: 42.21755
+  type: 'test'
+  ...
+# Subtest: motion methods validated
+ok 2 - motion methods validated
+  ---
+  duration_ms: 0.361265
+  type: 'test'
+  ...
+# Subtest: H3 speed refuses draft for dialogue
+ok 3 - H3 speed refuses draft for dialogue
+  ---
+  duration_ms: 3.154919
+  type: 'test'
+  ...
+# Subtest: keyframe option validated and capability detected
+ok 4 - keyframe option validated and capability detected
+  ---
+  duration_ms: 1.337868
+  type: 'test'
+  ...
+# Subtest: LoRA token deterministic letters only and weak adapter rejected
+ok 5 - LoRA token deterministic letters only and weak adapter rejected
+  ---
+  duration_ms: 1.417809
+  type: 'test'
+  ...
+# Subtest: phoneme gate rejects timing error, low confidence and invalid report
+ok 6 - phoneme gate rejects timing error, low confidence and invalid report
+  ---
+  duration_ms: 0.421025
+  type: 'test'
+  ...
+# Subtest: dataset count guard before network
+ok 7 - dataset count guard before network
+  ---
+  duration_ms: 0.543339
+  type: 'test'
+  ...
+# Subtest: freeze QA rejects static video only for explicit moving shot
+ok 8 - freeze QA rejects static video only for explicit moving shot
+  ---
+  duration_ms: 414.19922
+  type: 'test'
+  ...
+# (node:16241) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: reference-derived default is real editable UI content and one minute
+ok 9 - reference-derived default is real editable UI content and one minute
+  ---
+  duration_ms: 6.987781
+  type: 'test'
+  ...
+# Subtest: nonblank Film Brief style controls preview and render prompt without altering story
+ok 10 - nonblank Film Brief style controls preview and render prompt without altering story
+  ---
+  duration_ms: 27.260279
+  type: 'test'
+  ...
+# Subtest: custom or cleared style remains user controlled
+ok 11 - custom or cleared style remains user controlled
+  ---
+  duration_ms: 9.828354
+  type: 'test'
+  ...
+# Subtest: cross-location review checks artistic coherence without demanding identical scenery
+ok 12 - cross-location review checks artistic coherence without demanding identical scenery
+  ---
+  duration_ms: 0.28451
+  type: 'test'
+  ...
+# (node:16247) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: speech WER measures missing and extra words
+ok 13 - speech WER measures missing and extra words
+  ---
+  duration_ms: 8.779933
+  type: 'test'
+  ...
+# Subtest: audio coverage rejects a short audio stream even with a longer video
+ok 14 - audio coverage rejects a short audio stream even with a longer video
+  ---
+  duration_ms: 384.078006
+  type: 'test'
+  ...
+# Subtest: master rejects silent tracks unless explicitly intentional
+ok 15 - master rejects silent tracks unless explicitly intentional
+  ---
+  duration_ms: 341.320757
+  type: 'test'
+  ...
+# Subtest: no-dialogue regeneration valid but dialogue regeneration rejected
+ok 16 - no-dialogue regeneration valid but dialogue regeneration rejected
+  ---
+  duration_ms: 2.17458
+  type: 'test'
+  ...
+# Subtest: duplicate cast identifiers rejected
+ok 17 - duplicate cast identifiers rejected
+  ---
+  duration_ms: 0.290468
+  type: 'test'
+  ...
+# Subtest: sound review rejects effectively silent generated scene
+ok 18 - sound review rejects effectively silent generated scene
+  ---
+  duration_ms: 900.466892
+  type: 'test'
+  ...
+# (node:16275) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ChatGPT prompt contains actual brief, output settings and exact example
+ok 19 - ChatGPT prompt contains actual brief, output settings and exact example
+  ---
+  duration_ms: 3.751568
+  type: 'test'
+  ...
+# Subtest: ChatGPT prompt rejects empty brief and invalid settings
+ok 20 - ChatGPT prompt rejects empty brief and invalid settings
+  ---
+  duration_ms: 1.244717
+  type: 'test'
+  ...
+# Subtest: pasted Blueprint preview preserves cast and story with output override
+ok 21 - pasted Blueprint preview preserves cast and story with output override
+  ---
+  duration_ms: 2.24059
+  type: 'test'
+  ...
+# Subtest: portrait 4K 120fps: header, example and selected settings agree
+ok 22 - portrait 4K 120fps: header, example and selected settings agree
+  ---
+  duration_ms: 1.224577
+  type: 'test'
+  ...
+# Subtest: default prompt matches 2K UI and subsequent changes use new settings
+ok 23 - default prompt matches 2K UI and subsequent changes use new settings
+  ---
+  duration_ms: 1.02737
+  type: 'test'
+  ...
+# (node:16329) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cinematic fields validated and included in real media prompts
+ok 24 - cinematic fields validated and included in real media prompts
+  ---
+  duration_ms: 2.629917
+  type: 'test'
+  ...
+# Subtest: timed beats reject invalid times and silent sound conflicts
+ok 25 - timed beats reject invalid times and silent sound conflicts
+  ---
+  duration_ms: 1.33943
+  type: 'test'
+  ...
+# Subtest: global audio events are offsets, never asserted verified
+ok 26 - global audio events are offsets, never asserted verified
+  ---
+  duration_ms: 0.436669
+  type: 'test'
+  ...
+# Subtest: new creative controls synchronize into ChatGPT prompt and drafts
+ok 27 - new creative controls synchronize into ChatGPT prompt and drafts
+  ---
+  duration_ms: 2.036452
+  type: 'test'
+  ...
+# Subtest: One Shot requires advertised mode, exact duration and beats
+ok 28 - One Shot requires advertised mode, exact duration and beats
+  ---
+  duration_ms: 0.294304
+  type: 'test'
+  ...
+# Subtest: H3 native extend is opt-in and cannot silently replace dialogue
+ok 29 - H3 native extend is opt-in and cannot silently replace dialogue
+  ---
+  duration_ms: 0.513735
+  type: 'test'
+  ...
+# Subtest: native append slicing verifies actual video/audio and rejects ambiguous duration
+ok 30 - native append slicing verifies actual video/audio and rejects ambiguous duration
+  ---
+  duration_ms: 3392.63469
+  type: 'test'
+  ...
+# Subtest: reference retrieval prioritizes required assets and limits supplemental views
+ok 31 - reference retrieval prioritizes required assets and limits supplemental views
+  ---
+  duration_ms: 0.672542
+  type: 'test'
+  ...
+# Subtest: world snapshots keep prop states over shots and do not claim visual verification
+ok 32 - world snapshots keep prop states over shots and do not claim visual verification
+  ---
+  duration_ms: 0.711751
+  type: 'test'
+  ...
+# Subtest: temporal detector produces a real report from decoded media
+ok 33 - temporal detector produces a real report from decoded media
+  ---
+  duration_ms: 206.24437
+  type: 'test'
+  ...
+# (node:16386) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: high quality native dimensions differ from export and preserve orientation
+ok 34 - high quality native dimensions differ from export and preserve orientation
+  ---
+  duration_ms: 3.774744
+  type: 'test'
+  ...
+# Subtest: cinematic guard rejects draft speed on high and enriches prompts without changing story
+ok 35 - cinematic guard rejects draft speed on high and enriches prompts without changing story
+  ---
+  duration_ms: 2.921086
+  type: 'test'
+  ...
+# Subtest: 2K delivery does not raise AI native render size
+ok 36 - 2K delivery does not raise AI native render size
+  ---
+  duration_ms: 0.194363
+  type: 'test'
+  ...
+# (node:16438) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: continuity reports multiple prop errors with last state source and actual value without mutating input
+ok 37 - continuity reports multiple prop errors with last state source and actual value without mutating input
+  ---
+  duration_ms: 6.4835
+  type: 'test'
+  ...
+# Subtest: explicit offscreen transition is valid and persists through validation
+ok 38 - explicit offscreen transition is valid and persists through validation
+  ---
+  duration_ms: 0.725544
+  type: 'test'
+  ...
+# Subtest: invalid transitions are rejected: stale state, incorrect target, no reason, continuous shot, unknown prop, first shot
+ok 39 - invalid transitions are rejected: stale state, incorrect target, no reason, continuous shot, unknown prop, first shot
+  ---
+  duration_ms: 1.632372
+  type: 'test'
+  ...
+# Subtest: continuity transitions are protected from revision patches
+ok 40 - continuity transitions are protected from revision patches
+  ---
+  duration_ms: 0.741068
+  type: 'test'
+  ...
+# Subtest: ChatGPT kit and live prompt share explicit ledger rules
+ok 41 - ChatGPT kit and live prompt share explicit ledger rules
+  ---
+  duration_ms: 2.508444
+  type: 'test'
+  ...
+# Subtest: dashboard routes continuity errors into repair panel
+ok 42 - dashboard routes continuity errors into repair panel
+  ---
+  duration_ms: 1.077325
+  type: 'test'
+  ...
+# (node:16469) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: valid blueprint and cinematic invariants
+ok 43 - valid blueprint and cinematic invariants
+  ---
+  duration_ms: 4.871878
+  type: 'test'
+  ...
+# Subtest: duplicate shots rejected
+ok 44 - duplicate shots rejected
+  ---
+  duration_ms: 0.696641
+  type: 'test'
+  ...
+# Subtest: unknown cast rejected
+ok 45 - unknown cast rejected
+  ---
+  duration_ms: 0.308406
+  type: 'test'
+  ...
+# Subtest: commercial music restriction
+ok 46 - commercial music restriction
+  ---
+  duration_ms: 0.623421
+  type: 'test'
+  ...
+# Subtest: subtitle timestamps
+ok 47 - subtitle timestamps
+  ---
+  duration_ms: 0.148143
+  type: 'test'
+  ...
+# (node:16495) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dialogue error identifies invalid speaker, text, translation, style and lead in s002
+ok 48 - dialogue error identifies invalid speaker, text, translation, style and lead in s002
+  ---
+  duration_ms: 3.912983
+  type: 'test'
+  ...
+# Subtest: dialogue rejects missing fields and impossible lead
+ok 49 - dialogue rejects missing fields and impossible lead
+  ---
+  duration_ms: 5.601659
+  type: 'test'
+  ...
+# Subtest: silent null and empty array normalize to omitted dialogue without changing input
+ok 50 - silent null and empty array normalize to omitted dialogue without changing input
+  ---
+  duration_ms: 1.941618
+  type: 'test'
+  ...
+# Subtest: single line array and uppercase preset normalize without losing text or translation
+ok 51 - single line array and uppercase preset normalize without losing text or translation
+  ---
+  duration_ms: 1.295034
+  type: 'test'
+  ...
+# Subtest: invalid arrays and false-like malformed dialogue are never treated as silence
+ok 52 - invalid arrays and false-like malformed dialogue are never treated as silence
+  ---
+  duration_ms: 1.128292
+  type: 'test'
+  ...
+# Subtest: dialogue keeps timing constraints and rejects non-native sound mode
+ok 53 - dialogue keeps timing constraints and rejects non-native sound mode
+  ---
+  duration_ms: 0.621788
+  type: 'test'
+  ...
+# Subtest: ChatGPT prompt lists every supported dialogue style and exact dialogue fields
+ok 54 - ChatGPT prompt lists every supported dialogue style and exact dialogue fields
+  ---
+  duration_ms: 1.296205
+  type: 'test'
+  ...
+# Subtest: workspace draft persists across server restarts, preserves blank and invalid inputs, rejects stale writes
+ok 55 - workspace draft persists across server restarts, preserves blank and invalid inputs, rejects stale writes
+  ---
+  duration_ms: 676.562513
+  type: 'test'
+  ...
+# Subtest: HTTP validates provider choices, blocks impossible rendering and persists per-job profile
+ok 56 - HTTP validates provider choices, blocks impossible rendering and persists per-job profile
+  ---
+  duration_ms: 566.795881
+  type: 'test'
+  ...
+# (node:16637) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: five supported stacks and invalid combinations
+ok 57 - five supported stacks and invalid combinations
+  ---
+  duration_ms: 1.542771
+  type: 'test'
+  ...
+# Subtest: request-local stacks are isolated even with overlapping async work
+ok 58 - request-local stacks are isolated even with overlapping async work
+  ---
+  duration_ms: 20.625599
+  type: 'test'
+  ...
+# Subtest: worker receives exact persisted stack, not mutable global defaults
+ok 59 - worker receives exact persisted stack, not mutable global defaults
+  ---
+  duration_ms: 0.599241
+  type: 'test'
+  ...
+# Subtest: reject incompatible routes and upscale, preserve supported ones
+ok 60 - reject incompatible routes and upscale, preserve supported ones
+  ---
+  duration_ms: 0.412551
+  type: 'test'
+  ...
+# Subtest: execution profile controls QA and Ollama cannot render
+ok 61 - execution profile controls QA and Ollama cannot render
+  ---
+  duration_ms: 2.055452
+  type: 'test'
+  ...
+# (node:16649) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: structured brief and selected settings are included in copyable prompt
+ok 62 - structured brief and selected settings are included in copyable prompt
+  ---
+  duration_ms: 4.086148
+  type: 'test'
+  ...
+# Subtest: brief refuses invalid duration, usage and music permission
+ok 63 - brief refuses invalid duration, usage and music permission
+  ---
+  duration_ms: 0.363587
+  type: 'test'
+  ...
+# Subtest: advisory duration allows a different total; usage and dialogue remain strict
+ok 64 - advisory duration allows a different total; usage and dialogue remain strict
+  ---
+  duration_ms: 4.016143
+  type: 'test'
+  ...
+# Subtest: High delivers lower CRF than Standard or Draft
+ok 65 - High delivers lower CRF than Standard or Draft
+  ---
+  duration_ms: 0.240231
+  type: 'test'
+  ...
+# Subtest: default 60-second preset contains actual creative direction
+ok 66 - default 60-second preset contains actual creative direction
+  ---
+  duration_ms: 1.194717
+  type: 'test'
+  ...
+# Subtest: edited or cleared artistic values are not replaced by preset values
+ok 67 - edited or cleared artistic values are not replaced by preset values
+  ---
+  duration_ms: 0.882698
+  type: 'test'
+  ...
+# Subtest: duration advice never changes valid Blueprint timings or rejects solely for target mismatch
+ok 68 - duration advice never changes valid Blueprint timings or rejects solely for target mismatch
+  ---
+  duration_ms: 0.878241
+  type: 'test'
+  ...
+# Subtest: ChatGPT prompt forwards 2K output in both orientations
+ok 69 - ChatGPT prompt forwards 2K output in both orientations
+  ---
+  duration_ms: 1.31587
+  type: 'test'
+  ...
+# Subtest: usage mismatch explains both values; commercial prompt example agrees with brief
+ok 70 - usage mismatch explains both values; commercial prompt example agrees with brief
+  ---
+  duration_ms: 1.296331
+  type: 'test'
+  ...
+# Subtest: explicit usage alignment preserves content and enforces music rights
+ok 71 - explicit usage alignment preserves content and enforces music rights
+  ---
+  duration_ms: 3.494438
+  type: 'test'
+  ...
+# Subtest: production UI and API refuse mock; live input stays non-mock
+ok 72 - production UI and API refuse mock; live input stays non-mock
+  ---
+  duration_ms: 317.336328
+  type: 'test'
+  ...
+# (node:16684) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: same Phosphene client refreshes live model availability after download, without a restart
+ok 73 - same Phosphene client refreshes live model availability after download, without a restart
+  ---
+  duration_ms: 42.742402
+  type: 'test'
+  ...
+# Subtest: runtime busy and restarting are not ready, unknown packs are not promoted to ready
+ok 74 - runtime busy and restarting are not ready, unknown packs are not promoted to ready
+  ---
+  duration_ms: 0.445199
+  type: 'test'
+  ...
+# Subtest: background download alone does not block ready packs; missing required pack and busy GPU do block
+ok 75 - background download alone does not block ready packs; missing required pack and busy GPU do block
+  ---
+  duration_ms: 0.290036
+  type: 'test'
+  ...
+# Subtest: runner idle permits download-only status, but rejects real GPU work
+ok 76 - runner idle permits download-only status, but rejects real GPU work
+  ---
+  duration_ms: 0.551259
+  type: 'test'
+  ...
+# (node:16705) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Wan route never replaces native sound, dialogue or end keyframes
+ok 77 - Wan route never replaces native sound, dialogue or end keyframes
+  ---
+  duration_ms: 0.873765
+  type: 'test'
+  ...
+# Subtest: Wan graph is local-only and keeps native dimensions separate from 4K export
+ok 78 - Wan graph is local-only and keeps native dimensions separate from 4K export
+  ---
+  duration_ms: 0.565721
+  type: 'test'
+  ...
+# Subtest: Model preflight identifies missing model and node
+ok 79 - Model preflight identifies missing model and node
+  ---
+  duration_ms: 0.965783
+  type: 'test'
+  ...
+# Subtest: 4K and media route validation
+ok 80 - 4K and media route validation
+  ---
+  duration_ms: 1.717244
+  type: 'test'
+  ...
+# Subtest: revision plans retain unrelated shots and invalidate direct continuation
+ok 81 - revision plans retain unrelated shots and invalidate direct continuation
+  ---
+  duration_ms: 1.02347
+  type: 'test'
+  ...
+# Subtest: checkpoint copying preserves selected references and approved take without writing parent
+ok 82 - checkpoint copying preserves selected references and approved take without writing parent
+  ---
+  duration_ms: 7.334325
+  type: 'test'
+  ...
+# Subtest: ComfyUI adapter HTTP contract: upload, submit, wait, download, release
+ok 83 - ComfyUI adapter HTTP contract: upload, submit, wait, download, release
+  ---
+  duration_ms: 45.195754
+  type: 'test'
+  ...
+# (node:16712) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: output defaults and all frame rates
+ok 84 - output defaults and all frame rates
+  ---
+  duration_ms: 3.060345
+  type: 'test'
+  ...
+# Subtest: subtitle choices and mux metadata
+ok 85 - subtitle choices and mux metadata
+  ---
+  duration_ms: 0.394473
+  type: 'test'
+  ...
+# Subtest: invalid export size and subtitle mode rejected
+ok 86 - invalid export size and subtitle mode rejected
+  ---
+  duration_ms: 0.133871
+  type: 'test'
+  ...
+# Subtest: WebVTT captions preserve Vietnamese and convert timestamps
+ok 87 - WebVTT captions preserve Vietnamese and convert timestamps
+  ---
+  duration_ms: 0.203747
+  type: 'test'
+  ...
+# Subtest: 2K QHD output works in both orientations and keeps prior defaults
+ok 88 - 2K QHD output works in both orientations and keeps prior defaults
+  ---
+  duration_ms: 0.583097
+  type: 'test'
+  ...
+# (node:16729) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: loopback discovery, form encoding, polling, licence refusal
+ok 89 - loopback discovery, form encoding, polling, licence refusal
+  ---
+  duration_ms: 41.655897
+  type: 'test'
+  ...
+# (node:16741) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: preflight recommends missing Free models and distinguishes unknown readiness
+ok 90 - preflight recommends missing Free models and distinguishes unknown readiness
+  ---
+  duration_ms: 1.516742
+  type: 'test'
+  ...
+# Subtest: downloading and missing audio capability are flagged
+ok 91 - downloading and missing audio capability are flagged
+  ---
+  duration_ms: 0.315685
+  type: 'test'
+  ...
+# (node:16772) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: adaptive routing requires comparative evidence, defaults to Phosphene
+ok 92 - adaptive routing requires comparative evidence, defaults to Phosphene
+  ---
+  duration_ms: 0.750359
+  type: 'test'
+  ...
+# Subtest: unconfigured research media tool does not synthesize replacement
+ok 93 - unconfigured research media tool does not synthesize replacement
+  ---
+  duration_ms: 13.259521
+  type: 'test'
+  ...
+# (node:16783) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: revision preserves original and all other shots
+ok 94 - revision preserves original and all other shots
+  ---
+  duration_ms: 1.941691
+  type: 'test'
+  ...
+# Subtest: revision rejects identity and continuity changes
+ok 95 - revision rejects identity and continuity changes
+  ---
+  duration_ms: 0.239771
+  type: 'test'
+  ...
+# Subtest: bilingual ASS has distinct colors and simultaneous cues
+ok 96 - bilingual ASS has distinct colors and simultaneous cues
+  ---
+  duration_ms: 0.439611
+  type: 'test'
+  ...
+# (node:16795) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: sequence plan preserves order, duration and location cuts
+ok 97 - sequence plan preserves order, duration and location cuts
+  ---
+  duration_ms: 3.092443
+  type: 'test'
+  ...
+# Subtest: boundary repair preserves intended cut
+ok 98 - boundary repair preserves intended cut
+  ---
+  duration_ms: 0.271098
+  type: 'test'
+  ...
+# Subtest: continuation instruction is conditional
+ok 99 - continuation instruction is conditional
+  ---
+  duration_ms: 0.888386
+  type: 'test'
+  ...
+# Subtest: Phosphene constructor rejects non-loopback and credential URLs
+ok 100 - Phosphene constructor rejects non-loopback and credential URLs
+  ---
+  duration_ms: 0.483998
+  type: 'test'
+  ...
+# Subtest: local model names reject obvious Ollama cloud tags
+ok 101 - local model names reject obvious Ollama cloud tags
+  ---
+  duration_ms: 0.287933
+  type: 'test'
+  ...
+# Subtest: automatic Wan comparison does not switch engine on a linked shot pair
+ok 102 - automatic Wan comparison does not switch engine on a linked shot pair
+  ---
+  duration_ms: 0.993175
+  type: 'test'
+  ...
+# Subtest: boundary failure rejects candidate and retries only current shot before approval
+ok 103 - boundary failure rejects candidate and retries only current shot before approval
+  ---
+  duration_ms: 1235.964014
+  type: 'test'
+  ...
+# Subtest: startup configuration restricts URLs and validates provider/port
+ok 104 - startup configuration restricts URLs and validates provider/port
+  ---
+  duration_ms: 0.947455
+  type: 'test'
+  ...
+# Subtest: startup requires vision but not director in ChatGPT-first hybrid
+ok 105 - startup requires vision but not director in ChatGPT-first hybrid
+  ---
+  duration_ms: 0.597759
+  type: 'test'
+  ...
+# Subtest: readiness retry is bounded and waits for a real response
+ok 106 - readiness retry is bounded and waits for a real response
+  ---
+  duration_ms: 2.462335
+  type: 'test'
+  ...
+# Subtest: Phosphene downloading state is not advertised as ready
+ok 107 - Phosphene downloading state is not advertised as ready
+  ---
+  duration_ms: 0.290357
+  type: 'test'
+  ...
+# Subtest: hybrid readiness checks local tags and does not launch apps if service is ready
+ok 108 - hybrid readiness checks local tags and does not launch apps if service is ready
+  ---
+  duration_ms: 24.095925
+  type: 'test'
+  ...
+# (node:16819) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: film review windows cover every shot, preserve order and overlap at boundaries
+ok 109 - film review windows cover every shot, preserve order and overlap at boundaries
+  ---
+  duration_ms: 2.580252
+  type: 'test'
+  ...
+# Subtest: revisit memory excludes immediate previous and future shots, matches wardrobe
+ok 110 - revisit memory excludes immediate previous and future shots, matches wardrobe
+  ---
+  duration_ms: 5.353976
+  type: 'test'
+  ...
+# Subtest: wardrobe reference keys are stable, unique, path-safe and only used outfits are selected
+ok 111 - wardrobe reference keys are stable, unique, path-safe and only used outfits are selected
+  ---
+  duration_ms: 1.237532
+  type: 'test'
+  ...
+# Subtest: studio role prompt and new creative fields preserve explicit blank values and selected configuration
+ok 112 - studio role prompt and new creative fields preserve explicit blank values and selected configuration
+  ---
+  duration_ms: 1.842192
+  type: 'test'
+  ...
+# Subtest: full decode frame gate verifies actual frame count, rejects wrong count
+ok 113 - full decode frame gate verifies actual frame count, rejects wrong count
+  ---
+  duration_ms: 596.662849
+  type: 'test'
+  ...
+# Subtest: master audio gate distinguishes silent required segments from intentional silence
+ok 114 - master audio gate distinguishes silent required segments from intentional silence
+  ---
+  duration_ms: 287.017244
+  type: 'test'
+  ...
+# (node:16980) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: best take prioritizes weakest dimension and excludes rejected results
+ok 115 - best take prioritizes weakest dimension and excludes rejected results
+  ---
+  duration_ms: 0.971081
+  type: 'test'
+  ...
+# Subtest: all rejected returns no take; technical mode stable first take
+ok 116 - all rejected returns no take; technical mode stable first take
+  ---
+  duration_ms: 0.226541
+  type: 'test'
+  ...
+# Subtest: quality policy honors budget, mock and non-vision modes
+ok 117 - quality policy honors budget, mock and non-vision modes
+  ---
+  duration_ms: 0.942398
+  type: 'test'
+  ...
+# (node:17032) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: continuity ledger valid and prompt includes exact wardrobe and prop
+ok 118 - continuity ledger valid and prompt includes exact wardrobe and prop
+  ---
+  duration_ms: 2.361814
+  type: 'test'
+  ...
+# Subtest: impossible prop state rejected
+ok 119 - impossible prop state rejected
+  ---
+  duration_ms: 1.119194
+  type: 'test'
+  ...
+# Subtest: unexplained wardrobe change rejected
+ok 120 - unexplained wardrobe change rejected
+  ---
+  duration_ms: 0.377818
+  type: 'test'
+  ...
+# Subtest: invalid beat order rejected
+ok 121 - invalid beat order rejected
+  ---
+  duration_ms: 0.919284
+  type: 'test'
+  ...
+# Subtest: vision rejects high mean with identity below threshold
+ok 122 - vision rejects high mean with identity below threshold
+  ---
+  duration_ms: 0.278529
+  type: 'test'
+  ...
+# Subtest: vision rejects defect despite perfect scores
+ok 123 - vision rejects defect despite perfect scores
+  ---
+  duration_ms: 0.105799
+  type: 'test'
+  ...
+# Subtest: vision rejects malformed response
+ok 124 - vision rejects malformed response
+  ---
+  duration_ms: 0.150176
+  type: 'test'
+  ...
+1..124
+# tests 124
+# suites 0
+# pass 124
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5203.121917

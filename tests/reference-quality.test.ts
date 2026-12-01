@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compareBoundaryPixels,continuousBoundary,sameClipBoundary,pacingReport,referenceDirection} from '../src/reference-quality.ts';
+import {ff} from '../src/media.ts';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {validate} from '../src/contracts.ts';
+import {buildChatGPTPrompt} from '../src/chatgpt.ts';
+test('boundary pixel diagnostics distinguish identical frames and strong jump',()=>{assert.equal(compareBoundaryPixels(new Uint8Array([0,50,100]),new Uint8Array([0,50,100])).difference,0);assert.equal(compareBoundaryPixels(new Uint8Array([0,0,0]),new Uint8Array([255,255,255])).suspectedJump,true);assert.throws(()=>compareBoundaryPixels(new Uint8Array(),new Uint8Array()));});
+test('exact decoded boundary frames measure real media',()=>{const d=mkdtempSync(join(tmpdir(),'boundary-'));try{const a=join(d,'a.mp4'),b=join(d,'b.mp4');for(const [p,c] of [[a,'black'],[b,'white']])ff(['-f','lavfi','-i',`color=${c}:s=320x180:r=24:d=1`,'-c:v','libx264',p]);assert.equal(continuousBoundary(a,a,24).suspectedJump,false);assert.equal(continuousBoundary(a,b,24).suspectedJump,true);assert.throws(()=>continuousBoundary(a,b,25));}finally{rmSync(d,{recursive:true,force:true});}});
+test('assembled master continuous boundary checks exact adjacent decoded frames',()=>{const d=mkdtempSync(join(tmpdir(),'assembled-boundary-'));try{const file=join(d,'joined.mp4');ff(['-f','lavfi','-i','color=red:s=160x90:r=24:d=1','-f','lavfi','-i','color=blue:s=160x90:r=24:d=1','-filter_complex','[0:v][1:v]concat=n=2:v=1:a=0','-c:v','libx264',file]);assert.equal(sameClipBoundary(file,23,24).suspectedJump,true);assert.throws(()=>sameClipBoundary(file,24,24),/boundary frame indexes/);}finally{rmSync(d,{recursive:true,force:true});}});
+test('reference guidance is in director prompt, pacing is advisory',()=>{const b=validate(JSON.parse(readFileSync('examples/studio-demo.json','utf8')));assert.equal(pacingReport(b).shots,b.shots.length);assert.ok(buildChatGPTPrompt('new story',{},false).includes(referenceDirection));});
