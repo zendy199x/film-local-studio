@@ -47,37 +47,52 @@ function findOneShotGroup(b:Blueprint,index:number):SequenceCandidate|null{
     }
     return null;
 }
-function findLtxGroup(b:Blueprint,index:number):SequenceCandidate|null{
+function findLtxGroup(b:Blueprint,index:number,allowH3=false):SequenceCandidate|null{
     const maxShots=b.sequence?.maxShots??4;
     for(let count=Math.min(maxShots,b.shots.length-index);count>=2;count--){
         const candidate=compatibleGroup(b,index,count);
-        if(!candidate||candidate.some(shot=>shot.engine!=='ltx')){continue;}
+        if(!candidate||candidate.some(shot=>shot.engine!=='ltx')&&!allowH3){continue;}
         if(ltxDurations.has(candidate.reduce((total,shot)=>total+shot.seconds,0))){
             return {shots:candidate,kind:'ltx-multishot'};
         }
     }
     return null;
 }
-function groupAt(b:Blueprint,index:number){
-    return findOneShotGroup(b,index)??findLtxGroup(b,index);
+function groupAt(b:Blueprint,index:number,allowH3=false){
+    return findOneShotGroup(b,index)??findLtxGroup(b,index,allowH3);
 }
 const complexMotionPattern=/\b(run|jump|leap|chase|fight|punch|kick|crash|explosion|rapid|fast|spin|dance|swim|drive|crowd|stunt)\b/i;
-export function ltxOneShotFastEligible(b:Blueprint,group:NativeSequenceGroup,options:any){
- if(group.kind!=='oneshot'||group.engine!=='h3'||group.seconds<30){return false;}
- if(b.mediaRoute&&b.mediaRoute!=='auto'){return false;}
+function ltxFastGroupEligible(b:Blueprint,group:NativeSequenceGroup,options:any){
+ if(group.shots.length<2||b.mediaRoute&&b.mediaRoute!=='auto'){return false;}
  const ltx=options?.engines?.ltx;
  const qualities=Array.isArray(ltx?.qualities)?ltx.qualities:[];
  if(ltx?.available!==true||!qualities.some((quality:any)=>quality===group.quality||quality?.key===group.quality)){return false;}
  return group.shots.every(id=>{
   const shot=b.shots.find(item=>item.id===id);
-  if(!shot||shot.cast.length>2){return false;}
+  if(!shot||shot.dialogue||shot.endKeyframe||shot.cast.length>2){return false;}
   const direction=[shot.action,shot.camera,shot.framing].join(' ');
   return !complexMotionPattern.test(direction)&&shot.motionExpected!==true&&shot.cinematic?.transition!=='continuous';
  });
 }
+export function ltxOneShotFastEligible(b:Blueprint,group:NativeSequenceGroup,options:any){
+ if(group.kind!=='oneshot'||group.engine!=='h3'||group.seconds<30){return false;}
+ return ltxFastGroupEligible(b,group,options);
+}
+export function ltxMultiShotFastEligible(b:Blueprint,group:NativeSequenceGroup,options:any){
+ return group.kind==='ltx-multishot'&&group.engine==='h3'&&ltxDurations.has(group.seconds)
+  &&ltxFastGroupEligible(b,group,options);
+}
 export function optimizeNativeSequencePlan(b:Blueprint,groups:NativeSequenceGroup[],options:any,mode=sequencePolicy(b)):OptimizedNativeSequenceGroup[]{
  if(mode!=='auto'||b.mediaRoute&&b.mediaRoute!=='auto'){return groups;}
  return groups.map(group=>{
+  if(ltxMultiShotFastEligible(b,group,options)){
+   return {
+    ...group,
+    requestedEngine:group.engine,
+    engine:'ltx' as const,
+    routeReason:'Phosphene LTX native multi-shot is faster for a stable 3/5/10-second group; split-shot strict QA falls back to H3 on failure.'
+   };
+  }
   if(!ltxOneShotFastEligible(b,group,options)){return group;}
   return {
    ...group,
@@ -93,7 +108,7 @@ export function nativeSequencePlan(b:Blueprint):NativeSequenceGroup[]{
  const rows:NativeSequenceGroup[]=[];
  let cursor=0,index=0;
  while(index<b.shots.length){
-  const candidate=groupAt(b,index);
+  const candidate=groupAt(b,index,mode==='auto');
   if(!candidate){
    cursor+=b.shots[index].seconds;
    index++;

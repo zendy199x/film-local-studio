@@ -20,8 +20,12 @@ machine is currently detected as:
 - 10 CPU cores.
 - 32 GPU cores.
 - 64 GB unified memory.
-- macOS with H3 Full (bf16), LTX-2.5 Q8 and FLUX 3 Q8.
-- Sequential GPU jobs; quality takes priority over render speed.
+- macOS with H3 Full (bf16), MiniMax-H3-Image, FLUX 3 Q8 and LTX-2.5 Q8.
+- Sequential GPU jobs; `auto` preserves High quality while avoiding unnecessary
+  Best renders. Stable 3/5/10-second groups can use LTX native Multi-shot and
+  compatible 30–120-second groups can use LTX One Shot. Other H3 non-dialogue
+  shots use the installed High 3-step Fast adapter for take 1; any failed take
+  escalates to High Best/v1.3. Dialogue and keyframes stay on Best.
 - Studio never launches parallel Phosphene/Ollama GPU jobs on this single
   unified-memory device. Safe concurrency is limited to loopback uploads,
   CPU-side FFmpeg work and other non-GPU preparation. Native One Shot groups
@@ -31,18 +35,33 @@ High production uses:
 
 - 2560x1440 delivery by default.
 - 30 fps by default.
-- H3 Best for action and performance.
-- H3 Turbo 1.3 when Phosphene advertises it.
+- H3 adaptive Fast → Best/v1.3 fallback for action and performance; dialogue,
+  endpoint keyframes and continuous H3 chains start on Best/v1.3.
 - LTX-2.5 for compatible dialogue and character-led work.
 - Up to three attempts within the Blueprint budget, with early exit only when
   one candidate passes every strict gate and all Vision dimensions are at least
   0.98.
 - Live H3 ETA sourced from the running Phosphene tier table, clearly separated
   from unreported LTX/image/audio/QA/upscale work.
+- A live shot filmstrip in Production shows anchors, raw/normalized takes and
+  QA-approved clips as soon as their files are complete. Temporary takes are
+  clearly labelled and are never treated as the final master.
 - Duplicate immutable-Blueprint submissions are blocked; existing paused jobs
   are resumed instead of queueing another copy.
 - 1024x576 generation guards, followed by capability-selected 1080p or x2 finishing.
+- True optical 24/30-to-60 FPS interpolation by default; repeat-frame output is
+  no longer the normal High deliverable.
 - A 2K/4K label that describes delivery size, not native model resolution.
+- A local nine-source style-only pack built from approved reference videos. It
+  keeps the review board plus separate checksum-locked samples for generation.
+  FLUX 3 uses one designated sample for canonical characters; H3 Image handles
+  location/prop/anchor bases. Vision enforces the rendering family while source
+  identities, stories and visible marks are not reused. H3 Restyle is opt-in
+  because its measured extra cost did not improve validated candidates.
+- An immutable persisted runtime plan for exact completed/total logical tasks;
+  render retries are tracked separately as attempts.
+- Cheap lip/audience-sync proxy QA before the expensive Vision pass, plus
+  motion, picture, audio, boundary and full-film continuity gates.
 
 Shots with more canonical references than Phosphene's eight-input API limit are
 packed as seven direct references plus one row-major contact sheet. Studio
@@ -78,6 +97,12 @@ model's current licence before publication.
 nvm use 24.16.0
 pnpm install --frozen-lockfile
 pnpm start
+```
+
+Install the calibrated local structured Vision model:
+
+```sh
+ollama pull qwen3-vl:4b-instruct
 ```
 
 The dashboard opens on `http://127.0.0.1:4177`. Merge new values from

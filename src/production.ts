@@ -1,7 +1,7 @@
-import {imagePreset} from './flux-image.ts';
+import {imagePreset,imageReferenceLimit} from './flux-image.ts';
 import {fitScore,scorePlan,scorePrompt} from './soundtrack.ts';
 import {continuousBoundary,sameClipBoundary,pacingReport} from './reference-quality.ts';
-import {researchPolicy,researchDiagnostics,motionDiagnostics,motionGateRepair,localMediaTool,localControlTool,preferredRoute,recordRoute, type RouteSample} from './research-runtime.ts';
+import {researchPolicy,researchDiagnostics,motionDiagnostics,motionGateRepair,lipSyncDiagnostics,localMediaTool,localControlTool,preferredRoute,recordRoute, type RouteSample} from './research-runtime.ts';
 import {revisitReferences,filmReviewWindows,decodedFrameGate,productionManifest,usedWardrobes,wardrobeAssetKey,masterSoundGate} from './studio-supervisor.ts';
 import type {ApprovedShot} from './studio-supervisor.ts';
 import {referencePacking,referenceSet,supplementalViewsForCharacter,worldSnapshots} from './visual-memory.ts';
@@ -18,7 +18,7 @@ import {isExcellentJudgment,qualityPolicy,rankAccepted,takeSelectionComplete} fr
 import type {Candidate} from './take-selection.ts';
 import type {Judgment} from './vision.ts';
 import {cinematicEnabled,generationSize,guardCinematic,cinematicMotionExpected,assertNativeQuality} from './cinematic.ts';
-import {applyProvider,allowLive,provider,motionMethod,trainingEnabled,triggerFor,uploadTraining,trainedAdapter,h3Speed,phonemeGate} from './advanced.ts';
+import {applyProvider,allowLive,provider,motionMethod,trainingEnabled,triggerFor,uploadTraining,trainedAdapter,h3Speed,resolveH3Speed,phonemeGate} from './advanced.ts';
 import {videoEncoding,languages,subtitleMux,assertSubtitles,srtToVtt,bilingualAss,burnedSubtitleRequested} from './output.ts';
 import {fileURLToPath} from 'node:url';
 import {inspectRequirements,blockingRequirement} from './preflight.ts';
@@ -28,7 +28,7 @@ import { createHash } from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import { validate, aspect, shotPrompts } from './contracts.ts';
 import type { Blueprint, Shot } from './contracts.ts';
-import { Phosphene, ApiError, isTransientPhospheneError, phospheneResultFiles } from './phosphene.ts';
+import { Phosphene, ApiError, findDirectImageResult, isTransientPhospheneError, phospheneResultFiles, type DirectImageRequest } from './phosphene.ts';
 import * as media from './media.ts';
 import {review,sampleVideo,visionContactSheet} from './vision.ts';
 import {checkSpeech,audioEventPresence} from './audio-review.ts';
@@ -37,7 +37,10 @@ import {buildEdl,buildFcpXml,buildTimelineNotes} from './timeline-export.ts';
 import {checkpointControl,ProductionControlRequested,sleepWithProductionControl} from './job-control.ts';
 import {finishPolicy,type PhospheneFinish} from './phosphene-finish.ts';
 import {hardwareProfile} from './hardware-profile.ts';
+import {localH3ImageConfig,localH3ImageEnabled,localH3RestyleConfig,localH3RestyleEnabled,runLocalH3Image,runLocalH3Restyle} from './h3-image-local.ts';
 import {REFERENCE_PROFILE_ID} from './reference-profile.ts';
+import {buildRuntimePlan,runtimeTaskId,updateRuntimeTask,type RuntimeTaskStatus} from './runtime-plan.ts';
+import {requireStyleReferenceBoard,styleReferenceGenerationInstruction,styleReferenceGenerationPaths,styleReferencePaths,styleReferencePolicy,styleReferenceReviewInstruction} from './style-references.ts';
 export {locked} from './studio-lock.ts';
 export const root = () => resolve(process.env.STUDIO_WORKSPACE || join(process.cwd(), 'workspace'));
 export const atomic = (p: string, v: unknown) => { writeFileSync(p + '.tmp', JSON.stringify(v, null, 2)); renameSync(p + '.tmp', p); };
@@ -59,18 +62,19 @@ const stableProviderWaitReason=(reason:string)=>{
  return reason.trim();
 };
 const productionEvent=(message:string)=>console.log(`[${new Date().toISOString()}] ${message}`);
+export const staleReferenceStep=(row:any)=>row?.status==='stale'||typeof row?.staleReason==='string';
 export function isRecoverableDirectImageStep(key:string,row:any){
  const directKey=/^(?:character-|body-|profile-|prop-|location-|dataset-|still-|end-|costume-)/.test(key);
  return Boolean(directKey&&(!row?.jobId)&&['submitting','rejected','waiting_external'].includes(row?.status));
 }
-const pipelinePolicy=()=>({version:PIPELINE_VERSION+'-reference-commercial',referenceProfile:REFERENCE_PROFILE_ID,hardware:hardwareProfile(),phospheneFinish:process.env.STUDIO_PHOSPHENE_FINISH||'auto',research:researchPolicy(),filmQA:process.env.STUDIO_FILM_QA||'1',temporalCutQA:process.env.STUDIO_TEMPORAL_CUT_QA||'1',nativeContinuation:process.env.STUDIO_NATIVE_CONTINUATION||'0',nativeSequence:process.env.STUDIO_NATIVE_SEQUENCE||'auto',controlAdapter:process.env.STUDIO_CONTROL_ADAPTER||'',audioEventQA:process.env.STUDIO_AUDIO_EVENT_QA||'0',comfy:enabled(),autoAI:process.env.STUDIO_AUTO_AI_UPSCALE==='1',comfyConfig:comfyConfig(),crossShot:process.env.STUDIO_CROSS_SHOT_QA!=='0',characterViews:process.env.STUDIO_CHARACTER_VIEWS!=='0'?'on-demand':'off',stillEarlyExit:true,videoEarlyExit:true,streamShotAnchors:true,uploadReuse:true,vision:process.env.STUDIO_VISION_MODEL||'qwen2.5vl:7b',speed:process.env.STUDIO_H3_SPEED||'best',h3TurboV13:process.env.STUDIO_H3_TURBO_V13||'auto',provider:provider(),interpolation:motionMethod(),train:trainingEnabled(),cinematic:cinematicEnabled(),takes:process.env.STUDIO_CINEMATIC_TAKES||'3',floor:process.env.STUDIO_CINEMATIC_SCORE_FLOOR||'0.82',whisper:process.env.STUDIO_WHISPER_MODEL||'',rife:process.env.STUDIO_RIFE_MODEL||'',phoneme:process.env.STUDIO_PHONEME_QA||'0',evaluator:process.env.STUDIO_PHONEME_EVALUATOR||'',maxViseme:process.env.STUDIO_MAX_VISEME_ERROR_MS||'120',provenanceSigner:process.env.STUDIO_PROVENANCE_SIGNER||'',burnedSubtitles:process.env.STUDIO_REQUIRE_BURNED_SUBTITLES||'0'});
+const pipelinePolicy=()=>({version:PIPELINE_VERSION+'-reference-commercial',referenceProfile:REFERENCE_PROFILE_ID,styleReferences:styleReferencePolicy(),hardware:hardwareProfile(),phospheneFinish:process.env.STUDIO_PHOSPHENE_FINISH||'auto',research:researchPolicy(),filmQA:process.env.STUDIO_FILM_QA||'1',temporalCutQA:process.env.STUDIO_TEMPORAL_CUT_QA||'1',nativeContinuation:process.env.STUDIO_NATIVE_CONTINUATION||'0',nativeSequence:process.env.STUDIO_NATIVE_SEQUENCE||'auto',controlAdapter:process.env.STUDIO_CONTROL_ADAPTER||'',audioEventQA:process.env.STUDIO_AUDIO_EVENT_QA||'0',comfy:enabled(),autoAI:process.env.STUDIO_AUTO_AI_UPSCALE==='1',comfyConfig:comfyConfig(),crossShot:process.env.STUDIO_CROSS_SHOT_QA!=='0',characterViews:process.env.STUDIO_CHARACTER_VIEWS!=='0'?'on-demand':'off',stillEarlyExit:true,videoEarlyExit:true,streamShotAnchors:true,uploadReuse:true,vision:process.env.STUDIO_VISION_MODEL||'qwen3-vl:4b-instruct',visionStyleTieBreak:process.env.STUDIO_VISION_STYLE_TIEBREAK||'qwen3-vl:4b-instruct',imageEngine:process.env.STUDIO_IMAGE_ENGINE||'blueprint',characterImageEngine:process.env.STUDIO_CHARACTER_IMAGE_ENGINE||'flux3',h3ImageLowMem:localH3ImageEnabled(),h3Restyle:localH3RestyleEnabled(),h3RestyleAdaptive:process.env.STUDIO_H3_RESTYLE_ADAPTIVE==='1',h3RestyleScale:process.env.STUDIO_H3_RESTYLE_SCALE||'1',speed:process.env.STUDIO_H3_SPEED||'best',h3TurboV13:process.env.STUDIO_H3_TURBO_V13||'auto',provider:provider(),interpolation:motionMethod(),train:trainingEnabled(),cinematic:cinematicEnabled(),takes:process.env.STUDIO_CINEMATIC_TAKES||'3',floor:process.env.STUDIO_CINEMATIC_SCORE_FLOOR||'0.82',whisper:process.env.STUDIO_WHISPER_MODEL||'',rife:process.env.STUDIO_RIFE_MODEL||'',phoneme:process.env.STUDIO_PHONEME_QA||'0',evaluator:process.env.STUDIO_PHONEME_EVALUATOR||'',maxViseme:process.env.STUDIO_MAX_VISEME_ERROR_MS||'120',provenanceSigner:process.env.STUDIO_PROVENANCE_SIGNER||'',burnedSubtitles:process.env.STUDIO_REQUIRE_BURNED_SUBTITLES||'0'});
 function checkpointPolicy(b:Blueprint,mock:boolean){
  return {
   pipelineVersion:PIPELINE_VERSION,
   newPolicy:pipelinePolicy(),
   takePolicy:qualityPolicy(b,mock),
   cinematic:cinematicEnabled(),
-  visionModel:process.env.STUDIO_VISION_MODEL||'qwen2.5vl:7b',
+  visionModel:process.env.STUDIO_VISION_MODEL||'qwen3-vl:4b-instruct',
   whisperModel:process.env.STUDIO_WHISPER_MODEL||'',
   rifeModel:process.env.STUDIO_RIFE_MODEL||'',
   evaluator:process.env.STUDIO_PHONEME_EVALUATOR||'',
@@ -139,6 +143,63 @@ function checkpointInputMismatch(state:any,inputs:ReturnType<typeof checkpointIn
 const contentFingerprint = (b:Blueprint) => { const {fps,width,height,quality,subtitles,...story}=b; return hash(story); };
 const seed = (s: string) => Number.parseInt(hash(s).slice(0, 7), 16);
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf8'));
+function characterImageKey(key:string){
+ return /^(?:character-|body-|profile-|wardrobe-|costume-|dataset-)/.test(key);
+}
+function stillImageEngine(key:string,configured:Blueprint['imageEngine']):Blueprint['imageEngine']{
+ const override=process.env.STUDIO_CHARACTER_IMAGE_ENGINE?.trim();
+ if(override&&!['h3image','flux3'].includes(override)){
+  throw new Error('STUDIO_CHARACTER_IMAGE_ENGINE must be h3image or flux3.');
+ }
+ if(characterImageKey(key)&&configured==='h3image'){
+  return (override as 'h3image'|'flux3'|undefined)||'flux3';
+ }
+ return configured;
+}
+function stillStyleReferences(key:string,engine:Blueprint['imageEngine']){
+ const paths=styleReferenceGenerationPaths(9);
+ if(engine==='flux3'&&characterImageKey(key)){
+  return paths.length>1?[paths[1]]:paths.slice(0,1);
+ }
+ return [];
+}
+function imageStructuralLead(key:string){
+ if(characterImageKey(key)){
+  return 'CONTENT CONTRACT: exactly one original human character, exactly one face, one complete continuous body or intended crop, neutral isolated staging, no extra person, duplicate, lineup, collage, contact sheet, panel grid, repeated pose or text. ';
+ }
+ if(key.startsWith('location-')){
+  return 'CONTENT CONTRACT: exactly zero people, human figures or character silhouettes; exactly one continuous empty location establishing view, fixed geography, no lineup, collage, contact sheet, panel grid, repeated view or text. ';
+ }
+ if(key.startsWith('prop-')){
+  return 'CONTENT CONTRACT: exactly one isolated copy of the requested prop, blank initial state, zero people, zero unrelated object, no handwriting, no readable text, no logo, no duplicate, collage, contact sheet or repeated panel. ';
+ }
+ return 'CONTENT CONTRACT: one coherent cinematic frame or continuous action, no duplicated subjects, lineup, collage, contact sheet, panel grid or unintended text. ';
+}
+function compactH3Style(style:string){
+ const first=/^[\s\S]*?[.!?](?:\s|$)/.exec(style)?.[0]?.trim();
+ return first&&first.length<=420?first:style.trim().slice(0,320);
+}
+function compactH3Prompt(key:string,description:string,style:string,repair:string){
+ const withoutPolicy=description
+  .replace(/FILM-WIDE ART DIRECTION \(locked;[\s\S]*?never reinterpret the selected style or copy reference identities\./g,'')
+  .replace(/The style-only reference board[\s\S]*?Do not demand that any source character, face, object or location appear in the candidate\./g,'')
+  .replace(/\s+/g,' ')
+  .trim();
+ return imageStructuralLead(key)+
+  `VISUAL MEDIUM: ${compactH3Style(style)} Painterly matte sculptural animated-film 3D, tactile materials, dimensional cinematic light, mature restrained shapes. `+
+  `SUBJECT AND COMPOSITION: ${withoutPolicy} `+
+  (repair.trim()||'NO REPAIR APPLIED.');
+}
+function visiblePropDescription(description:string){
+ const narrativeTerms=['handwritten','writing','text','confession','message'];
+ return description
+  .split('.')
+  .map(sentence=>sentence.trim())
+  .filter(sentence=>sentence.length>0&&!narrativeTerms.some(term=>sentence.toLowerCase().includes(term)))
+  .join('. ')
+  .replace(/\s+/g,' ')
+  .trim();
+}
 function checkpointBlueprint(file:string,mock:boolean){
  return validate(mock?read(file):applyProvider(validate(read(file))));
 }
@@ -160,7 +221,10 @@ function unsafeCheckpointReason(state:any){
 }
 function checkpointBaseReason(state:any,persisted:Blueprint,b:Blueprint,mock:boolean){
  if(state.mock!==mock||state.id!==b.id){return 'Checkpoint owner or mock/live mode does not match this job.';}
- if(!isDeepStrictEqual(persisted,b)){return `This job uses ${outputDimensions(b)}, but the saved checkpoint uses ${outputDimensions(persisted)} or different Blueprint content. Select the matching Resume job or use a new project ID.`;}
+ const configuredImageEngine=process.env.STUDIO_IMAGE_ENGINE?.trim();
+ const providerImageOverride=Boolean(configuredImageEngine&&b.imageEngine===configuredImageEngine&&persisted.imageEngine!==b.imageEngine);
+ const normalizedPersisted=providerImageOverride?{...persisted,imageEngine:b.imageEngine}:persisted;
+ if(!isDeepStrictEqual(normalizedPersisted,b)){return `This job uses ${outputDimensions(b)}, but the saved checkpoint uses ${outputDimensions(persisted)} or different Blueprint content. Select the matching Resume job or use a new project ID.`;}
  return unsafeCheckpointReason(state);
 }
 function checkpointPolicySummary(state:any,identity:ReturnType<typeof checkpointIdentity>){
@@ -300,20 +364,68 @@ export class Production {
         this.state.audioInputs=inputs.audioInputs;
         this.state.policyFingerprint=identity.policyFingerprint;
         this.state.fingerprintVersion=CHECKPOINT_FINGERPRINT_VERSION;
+        const styleReference=requireStyleReferenceBoard();
+        if(hasCheckpoint&&styleReference.ready){
+            this.invalidateStyleDependentCheckpoint(styleReference.fingerprint);
+        }
+        this.state.styleReferenceFingerprint=styleReference.fingerprint;
         atomic(join(this.dir,'blueprint.json'),this.b);
         this.state.reusePolicy=hash(pipelinePolicy());
         this.save();
     }
+    invalidateStyleDependentCheckpoint(fingerprint:string){
+        if(this.state.styleReferenceFingerprint===fingerprint){return;}
+        if(this.state.status==='done'){
+            throw new Error('The reference style pack changed after final export. Create a new project/revision ID for this visual policy change.');
+        }
+        const stale=/^(?:reuse-still-|character-|body-|profile-|costume-|wardrobe-|prop-|location-|dataset-|still-|end-|video-|extend-|native-sequence-|approved-|review-ready-|cross-|film-review-|final-)/;
+        const changed=Object.keys(this.state.steps??{}).filter(key=>stale.test(key));
+        this.state.styleReferenceMigrations=[
+            ...(this.state.styleReferenceMigrations??[]),
+            {from:this.state.styleReferenceFingerprint??null,to:fingerprint,at:new Date().toISOString(),invalidated:changed.length}
+        ];
+        for(const key of changed){
+            this.state.steps[key]={...this.state.steps[key],status:'stale',previousStatus:this.state.steps[key]?.status,staleReason:'Reference style pack changed; regenerate through the approved visual board.'};
+        }
+        delete this.state.output;
+        delete this.state.outputSha256;
+        delete this.state.runtime;
+        this.state.status='interrupted';
+    }
     save() { this.state.updatedAt = new Date().toISOString(); atomic(this.statePath, this.state); }
     controlCheckpoint(){checkpointControl(process.env.STUDIO_CONTROL_FILE);}
     step(key: string, patch: any) {
-        this.state.steps[key] = { ...this.state.steps[key], ...patch };
+        const previous=this.state.steps[key];
+        const nextPatch=patch.status==='submitting'&&staleReferenceStep(previous)
+            ?{...patch,taskStartedAt:new Date().toISOString()}
+            :patch;
+        this.state.steps[key] = { ...previous, ...nextPatch };
+        if(patch.status==='done'){
+            delete this.state.steps[key].staleReason;
+            delete this.state.steps[key].previousStatus;
+        }
         this.state.current = key;
         if(this.state.runtime?.key===key&&['done','failed','rejected','cancelled','interrupted'].includes(patch.status)){
             delete this.state.runtime;
         }
         this.save();
         if(patch.status){productionEvent(`${key}: ${patch.status}`);}
+    }
+    initializeRuntimePlan(){
+        const plan=buildRuntimePlan(this.b,this.nativeGroups,this.mock);
+        const existing=this.state.runtimePlan;
+        if(existing?.fingerprint===plan.fingerprint){
+            atomic(this.path('runtime-plan.json'),existing);
+            return;
+        }
+        this.state.runtimePlan=plan;
+        atomic(this.path('runtime-plan.json'),plan);
+        this.save();
+    }
+    markRuntimeTask(id:string,status:RuntimeTaskStatus,attempt?:number){
+        if(!updateRuntimeTask(this.state.runtimePlan,id,status,attempt)){return;}
+        atomic(this.path('runtime-plan.json'),this.state.runtimePlan);
+        this.save();
     }
     setRuntime(provider:string,key:string,phase:string){
         this.controlCheckpoint();
@@ -456,13 +568,14 @@ export class Production {
     }
     trainingCompatibleGroups(groups:OptimizedNativeSequenceGroup[],mode:string){
         if(!trainingEnabled()){return groups;}
-        return groups.filter(group=>{
-            if(group.engine==='ltx'&&mode==='native'){throw new Error('Native LTX grouping cannot bypass active character LoRA policy; disable character training or use per-shot rendering.');}
-            return group.engine!=='ltx'||mode!=='auto';
-        });
+        if(mode==='native'&&groups.length){
+            throw new Error('Native grouping cannot bypass active character LoRA policy; disable character training or use auto/per-shot rendering.');
+        }
+        return [];
     }
     async oneShotSupportedGroups(groups:OptimizedNativeSequenceGroup[],mode:string){
-        if(!groups.some(group=>group.kind==='oneshot')){return groups;}
+        const needsOptions=groups.some(group=>group.kind==='oneshot'||group.kind==='ltx-multishot'&&group.engine==='h3');
+        if(!needsOptions){return groups;}
         try{
             this.nativeOptions=await oneShotOptions(this.ph!);
             for(const group of groups.filter(item=>item.kind==='oneshot')){
@@ -472,7 +585,7 @@ export class Production {
         }catch(error){
             if(mode==='native'){throw new Error('Requested native One Shot is not available: '+String(error));}
             this.nativeOptions=null;
-            return groups.filter(group=>group.kind!=='oneshot');
+            return groups.filter(group=>group.kind!=='oneshot'&&!(group.kind==='ltx-multishot'&&group.engine==='h3'));
         }
     }
     validateOptimizedOneShotGroups(){
@@ -615,6 +728,42 @@ export class Production {
         const paths=[result.path,result.png_path,result.output_path,result.image_path,...(Array.isArray(result)?result:[]),...(Array.isArray(result.candidates)?result.candidates:[]),...(Array.isArray(result.paths)?result.paths:[]),...(Array.isArray(result.images)?result.images:[]),...(Array.isArray(result.outputs)?result.outputs:[]),...(Array.isArray(result.results)?result.results:[])];
         return paths.map(value=>typeof value==='string'?value:value?.png_path||value?.path||value?.output_path).find(value=>typeof value==='string'&&/\.(png|jpg|jpeg|webp)$/i.test(value));
     }
+    async publishStillResult(key:string,dest:string,sourcePath:string){
+        const original=dest+'.source'+extname(sourcePath);
+        await this.ph!.copyPath(sourcePath,original);
+        media.ff(['-i',original,'-frames:v','1','-threads','1',dest]);
+        this.step(key,{providerPaths:this.providerPathsWith(key,[sourcePath])});
+    }
+    async attachCompletedDirectImage(key:string,dest:string,request:DirectImageRequest){
+        const row=findDirectImageResult(await this.ph!.libraryImages(),request);
+        if(!row){return false;}
+        await this.publishStillResult(key,dest,row.png_path);
+        return true;
+    }
+    async generateLocalH3Still(key:string,dest:string,prompt:string,refs:string[],ratio:string){
+        const config=localH3ImageConfig(this.ph?.info);
+        const base=dest.replace(/\.png$/,'-h3-base.png');
+        const seedValue=seed(this.b.id+key);
+        const regenerate=staleReferenceStep(this.state.steps[key])||['rejected','failed'].includes(this.state.steps[key]?.status);
+        this.step(key,{status:'submitting',engine:'h3-image-lowmem',direct:true,error:undefined});
+        try{
+            if(!regenerate&&existsSync(dest)){media.verify(dest,'video');return;}
+            if(regenerate){
+                if(existsSync(base)){unlinkSync(base);}
+                if(existsSync(base+'.metrics.json')){unlinkSync(base+'.metrics.json');}
+                if(existsSync(dest)){unlinkSync(dest);}
+            }
+            if(regenerate||!existsSync(base)){
+                this.setRuntime('phosphene',key,'H3 Image 1 MP · streamed low-memory base');
+                await runLocalH3Image(config,prompt,base,ratio,refs,seedValue,line=>{
+                    if(line.startsWith('step ')){this.setRuntime('phosphene',key,'H3 Image · '+line);}
+                });
+            }
+            copyFileSync(base,dest);
+        }finally{
+            this.clearRuntime(key);
+        }
+    }
     async generateStillAttempt(
         key:string,
         dest:string,
@@ -623,22 +772,53 @@ export class Production {
         ratio:string
     ):Promise<void>{
         await this.waitForPhosphene();
-        this.step(key,{status:'submitting',engine:'phosphene-image',direct:true,error:undefined});
+        const imageEngine=stillImageEngine(key,this.b.imageEngine);
+        if(imageEngine==='h3image'&&localH3ImageEnabled()){
+            return this.generateLocalH3Still(key,dest,prompt,bounded,ratio);
+        }
+        const uploaded=await Promise.all(bounded.map(reference=>this.trackProviderUpload(key,reference,'image')));
+        const seedValue=seed(this.b.id+key);
+        const fingerprint=hash([prompt,ratio,imagePreset(imageEngine),seedValue,uploaded]);
+        const prior=this.state.steps[key]?.directImageRequest;
+        if(prior?.fingerprint===fingerprint){
+            const request:DirectImageRequest={
+                prompt,
+                refs:uploaded,
+                engine:String(imagePreset(imageEngine)),
+                aspect:ratio,
+                seed:seedValue,
+                submittedAt:Number(prior.submittedAt)
+            };
+            if(await this.attachCompletedDirectImage(key,dest,request)){return;}
+        }
+        const submittedAt=Date.now();
+        const request:DirectImageRequest={
+            prompt,
+            refs:uploaded,
+            engine:String(imagePreset(imageEngine)),
+            aspect:ratio,
+            seed:seedValue,
+            submittedAt
+        };
+        this.step(key,{
+            status:'submitting',
+            engine:'phosphene-image',
+            direct:true,
+            error:undefined,
+            directImageRequest:{fingerprint,...request}
+        });
         this.setRuntime('phosphene',key,'Generating image references');
         try{
-            const uploaded=await Promise.all(bounded.map(reference=>this.trackProviderUpload(key,reference,'image')));
-            const result=await this.ph!.request('/image/generate',{prompt,n:1,engine_override:imagePreset(this.b.imageEngine),aspect:ratio,refs:uploaded,seed:seed(this.b.id+key)},3600000);
+            const result=await this.ph!.request('/image/generate',{prompt,n:1,engine_override:request.engine,aspect:ratio,refs:uploaded,seed:request.seed},3600000);
             const sourcePath=this.imageOutputPath(result);
             if(!sourcePath){throw new TypeError('Unexpected image response: '+JSON.stringify(result).slice(0,1000));}
-            const original=dest+'.source'+extname(sourcePath);
-            await this.ph!.copyPath(sourcePath,original);
-            media.ff(['-i',original,'-frames:v','1','-threads','1',dest]);
-            this.step(key,{providerPaths:this.providerPathsWith(key,[sourcePath])});
+            await this.publishStillResult(key,dest,sourcePath);
         }catch(error){
             if(isTransientPhospheneError(error)){
                 this.step(key,{status:'waiting_external',engine:'phosphene-image',direct:true,error:String(error)});
                 this.clearRuntime(key);
-                await sleepWithProductionControl(1000);
+                await this.waitForPhosphene();
+                if(await this.attachCompletedDirectImage(key,dest,request)){return;}
                 return this.generateStillAttempt(key,dest,prompt,bounded,ratio);
             }
             if(error instanceof ApiError&&error.status>=400&&error.status<500){this.step(key,{status:'rejected',error:String(error)});}
@@ -648,7 +828,7 @@ export class Production {
         }
     }
     async generateStill(key:string,dest:string,prompt:string,refs:string[],ratio:string){
-        const packed=referencePacking(refs,8);
+        const packed=referencePacking(refs,imageReferenceLimit(stillImageEngine(key,this.b.imageEngine)));
         const overflow=packed.overflow;
         const board=overflow.length>1?visionContactSheet(overflow):null;
         const bounded=board?[...packed.direct,board.images[0]]:packed.direct;
@@ -663,8 +843,8 @@ export class Production {
     }
     async still(key: string, dest: string, prompt: string, refs: string[], ratio: string) {
         const row=this.state.steps[key];
-        if(row?.status==='done'&&!existsSync(dest)){throw new Error('Checkpoint image missing: '+key+'; restore file or retake project');}
-        if(row?.status==='done'&&existsSync(dest)){media.verify(dest,'video');return dest;}
+        if(row?.status==='done'&&!staleReferenceStep(row)&&!existsSync(dest)){throw new Error('Checkpoint image missing: '+key+'; restore file or retake project');}
+        if(row?.status==='done'&&!staleReferenceStep(row)&&existsSync(dest)){media.verify(dest,'video');return dest;}
         if(isRecoverableDirectImageStep(key,row)){
             this.step(key,{status:'waiting_external',engine:'phosphene-image',direct:true,error:row.error});
         }else if(row&&['rejected','failed'].includes(row.status)){throw new Error('Blocked image '+key+'; recover explicitly');}
@@ -675,6 +855,7 @@ export class Production {
             await this.generateStill(key,dest,prompt,refs,ratio);
         }
         media.verify(dest,'video');
+        if(key.startsWith('dataset-')){this.markRuntimeTask(runtimeTaskId.asset(key),'done');}
         this.step(key,{status:'done',path:dest});
         this.controlCheckpoint();
         return dest;
@@ -683,13 +864,25 @@ export class Production {
     async gate(key:string, targets:string[], refs:string[], description:string, context:string[]=[]) {
         if(this.mock || this.b.review?.mode!=='vision') {return {pass:true,repair:''};}
         await this.waitForPhosphene();
-        description=lockedArtDirection(this.b.style)+"\n"+description;
-        const threshold=qualityPolicy(this.b,this.mock).threshold;const file=this.path(`qa/${key}.json`);const fingerprint=hash([description,threshold,process.env.STUDIO_VISION_MODEL||'qwen2.5vl:7b',context.length,refs.length,...[...refs,...context,...targets].map(p=>createHash('sha256').update(readFileSync(p)).digest('hex'))]);
+        const styleRefs=styleReferencePaths();
+        const effectiveContext=[...new Set([...styleRefs,...context])];
+        description=lockedArtDirection(this.b.style)+(styleRefs.length?'\n'+styleReferenceReviewInstruction():'')+'\n'+description;
+        const threshold=qualityPolicy(this.b,this.mock).threshold;
+        const configuredStyleFloor=Number(process.env.STUDIO_STYLE_SCORE_FLOOR||.92);
+        const minimumStyle=Number.isFinite(configuredStyleFloor)?configuredStyleFloor:.92;
+        let styleThreshold=threshold;
+        if(styleRefs.length){styleThreshold=Math.max(threshold,minimumStyle);}
+        let assetKind:'character'|'location'|'prop'|'shot'='shot';
+        if(key.includes('location-')){assetKind='location';}
+        else if(key.includes('prop-')){assetKind='prop';}
+        else if(characterImageKey(key)){assetKind='character';}
+        const file=this.path(`qa/${key}.json`);
+        const fingerprint=hash(['vision-gate-v3',description,threshold,styleThreshold,assetKind,process.env.STUDIO_VISION_MODEL||'qwen3-vl:4b-instruct',process.env.STUDIO_VISION_STYLE_TIEBREAK||'',effectiveContext.length,refs.length,...[...refs,...effectiveContext,...targets].map(p=>createHash('sha256').update(readFileSync(p)).digest('hex'))]);
         if(existsSync(file)){const cached=read(file);if(cached.fingerprint===fingerprint){return cached;}}
         this.setRuntime('ollama',key,'Vision QA and continuity review');
         try{
-            const q=await review(targets,refs,description,threshold,file,context);
-            atomic(file,{...q,fingerprint});
+            const q=await review(targets,refs,description,threshold,file,effectiveContext,{styleThreshold,styleContextCount:styleRefs.length,assetKind});
+            atomic(file,{...q,fingerprint,minimumStyleScore:styleThreshold});
             return q;
         }finally{
             this.clearRuntime(key);
@@ -701,17 +894,45 @@ export class Production {
         const selection=read(cachedSelection);
         const selected=selection?.selected;
         const row=selected?this.state.steps[`${key}-take${selected}`]:null;
-        if(row?.status!=='done'||typeof row.path!=='string'||!existsSync(row.path)){return false;}
+        if(row?.status!=='done'||staleReferenceStep(row)||typeof row.path!=='string'||!existsSync(row.path)){return false;}
         media.verify(dest,'video');
         return true;
     }
     async stillCandidate(key:string,dest:string,desc:string,refs:string[],ratio:string,take:number,repair:string){
         const step=`${key}-take${take}`;
         const path=dest.replace(/\.png$/,`-take${take}.png`);
-        await this.still(step,path,desc+' '+repair,refs,ratio);
-        const styleAnchor=this.path(`assets/character-${this.b.characters[0].id}.png`);
-        const context=!this.mock&&existsSync(styleAnchor)&&dest!==styleAnchor&&!refs.includes(styleAnchor)?[styleAnchor]:[];
-        const judgment=await this.gate(step,[path],refs,desc,context);
+        const imageEngine=stillImageEngine(key,this.b.imageEngine);
+        const styleRefs=stillStyleReferences(key,imageEngine);
+        const generationRefs=[...new Set([...styleRefs,...refs])];
+        let generationPrompt=imageStructuralLead(key)+desc+' '+repair;
+        if(imageEngine==='h3image'){
+            generationPrompt=compactH3Prompt(key,desc,this.b.style,repair);
+        }else if(styleRefs.length){
+            generationPrompt=imageStructuralLead(key)+styleReferenceGenerationInstruction()+'\n'+desc+' '+repair;
+        }
+        await this.still(step,path,generationPrompt,generationRefs,ratio);
+        const context:string[]=[];
+        let judgment=await this.gate(step,[path],refs,desc,context);
+        const restyleEligible=stillImageEngine(key,this.b.imageEngine)==='h3image'&&localH3ImageEnabled()&&localH3RestyleEnabled()&&Boolean(process.env.STUDIO_H3_RESTYLE_ADAPTIVE==='1');
+        if(restyleEligible&&'styleOnlyFailure' in judgment&&judgment.styleOnlyFailure){
+            const base=path.replace(/\.png$/,'-h3-base.png');
+            if(!existsSync(base)){throw new Error('Missing H3 base required for adaptive Restyle: '+step);}
+            const restyle=localH3RestyleConfig(this.ph?.info);
+            if(existsSync(path)){unlinkSync(path);}
+            this.step(step,{status:'submitting',engine:'h3-image-restyle',direct:true,error:undefined});
+            this.setRuntime('phosphene',step,'Adaptive H3 Restyle · content already passed');
+            try{
+                const restylePrompt=`Premium painterly matte sculptural animated feature-film still. Preserve the exact identity, anatomy, silhouette, wardrobe, props, pose, geography and lighting from the content image. Change only the rendering finish: tactile matte materials, subtle painted color blocks, dimensional cinematic light and controlled expressive 3D proportions. ${desc} No photoreal skin, glossy plastic, toy caricature, oversized head, flat illustration, duplicate subject, collage, text or watermark.`;
+                await runLocalH3Restyle(restyle,restylePrompt,base,path,seed(this.b.id+step),line=>{
+                    if(line.startsWith('restyle:')){this.setRuntime('phosphene',step,line);}
+                    else if(line.startsWith('step ')){this.setRuntime('phosphene',step,'Adaptive H3 Restyle · '+line);}
+                });
+                this.step(step,{status:'done',path,error:undefined});
+            }finally{
+                this.clearRuntime(step);
+            }
+            judgment=await this.gate(step,[path],refs,desc,context);
+        }
         return {
             take,
             value:path,
@@ -721,12 +942,21 @@ export class Production {
         };
     }
     async selectedStill(key:string,dest:string,desc:string,refs:string[],ratio:string){
-        if(this.state.steps['reuse-still-'+key]?.status==='done'){media.verify(dest,'video');return dest;}
-        if(this.cachedStillSelection(key,dest)){return dest;}
+        const reusable=this.state.steps['reuse-still-'+key];
+        if(reusable?.status==='done'&&!staleReferenceStep(reusable)){
+            media.verify(dest,'video');
+            this.markRuntimeTask(runtimeTaskId.asset(key),'done');
+            return dest;
+        }
+        if(this.cachedStillSelection(key,dest)){
+            this.markRuntimeTask(runtimeTaskId.asset(key),'done');
+            return dest;
+        }
         const policy=qualityPolicy(this.b,this.mock), candidates:Candidate<string>[]=[];
         let repair='';
         let excellence=false;
         for(let i=1;i<=policy.attempts;i++){
+            this.markRuntimeTask(runtimeTaskId.asset(key),'running',i);
             const candidate=await this.stillCandidate(key,dest,desc,refs,ratio,i,repair);
             if(candidate.pass){
                 candidates.push({take:candidate.take,value:candidate.value,judgment:candidate.judgment});
@@ -738,23 +968,27 @@ export class Production {
         }
         const best=rankAccepted(candidates);
         atomic(this.path(`qa/${key}-selection.json`),{policy,earlyExit:excellence,selected:best?.take??null,accepted:candidates.map(c=>({take:c.take,judgment:c.judgment??null})),note:'Sampled model judgments are heuristic, not an artistic guarantee. Perfect-pass references stop early because additional accepted takes cannot improve the selected dimensions.'});
-        if(!best){throw new Error('No acceptable reference or keyframe: '+key);}
-        copyFileSync(best.value,dest);return dest;
+        if(!best){
+            this.markRuntimeTask(runtimeTaskId.asset(key),'blocked');
+            throw new Error('No acceptable reference or keyframe: '+key);
+        }
+        copyFileSync(best.value,dest);
+        this.markRuntimeTask(runtimeTaskId.asset(key),'done');
+        return dest;
     }
     async characterAssets(character:Blueprint['characters'][number]){
         const portrait=this.path(`assets/character-${character.id}.png`);
         const refs=(this.b.references??[]).filter(reference=>reference.kind==='image'&&['character','style'].includes(reference.role)&&(!reference.character||reference.character===character.id)).map(reference=>this.input(reference.file));
         const initialWardrobe=this.b.continuity?.profiles[character.id]?.wardrobes[this.b.continuity.profiles[character.id].initial]??'';
-        await this.selectedStill('character-'+character.id,portrait,`Single character reference portrait, waist-up, neutral three-quarter view, clean face, neutral backdrop. ${character.description}. ${initialWardrobe}. ${lockedArtDirection(this.b.style)}. No text.`,refs,'1:1');
+        const description=`Canonical full-body character reference: exactly one isolated person, head to toe, centered neutral three-quarter stance, readable face, normal adult anatomy and mature restrained proportions. ${character.description}. Wardrobe: ${initialWardrobe}. Neutral uncluttered studio background, controlled warm-cool cinematic key/fill, tactile matte materials, grounded contact shadow. ${lockedArtDirection(this.b.style)}. Exactly one person, no duplicate, lineup, multiple view, collage or text.`;
+        await this.selectedStill('character-'+character.id,portrait,description,refs,'9:16');
+        const body=this.path(`assets/body-${character.id}.png`);
+        if(!existsSync(body)){copyFileSync(portrait,body);}
+        this.step('body-'+character.id,{status:'done',path:body,derivedFrom:'character-'+character.id});
+        this.markRuntimeTask(runtimeTaskId.asset('body-'+character.id),'done');
         if(!this.b.continuity){return;}
         const views=supplementalViewsForCharacter(this.b,character.id);
-        if(views.includes('body')){
-            const body=this.path(`assets/body-${character.id}.png`);
-            const description=`One full-body reference of exactly the same character, head to toe. ${character.description}. ${lockedArtDirection(this.b.style)}. Neutral background.`;
-            await this.selectedStill('body-'+character.id,body,description,[portrait],'9:16');
-        }
         if(this.mock||process.env.STUDIO_CHARACTER_VIEWS==='0'){return;}
-        const body=this.path(`assets/body-${character.id}.png`);
         await this.series(views.filter(view=>view.startsWith('profile-')),async view=>{
             const side=view.replace('profile-','');
             const key=view+'-'+character.id;
@@ -771,11 +1005,11 @@ export class Production {
         await this.series(this.b.characters,character=>this.characterAssets(character));
         await this.series(usedWardrobes(this.b),outfit=>this.outfitAsset(outfit));
         await this.series(Object.entries(this.b.continuity?.props??{}),async ([id,prop])=>{
-            await this.selectedStill('prop-'+id,this.path(`assets/prop-${id}.png`),`Single object reference on neutral background: ${prop.description}. ${lockedArtDirection(this.b.style)}. No text.`,[],'1:1');
+            await this.selectedStill('prop-'+id,this.path(`assets/prop-${id}.png`),`Canonical initial-state prop reference on a neutral background. Exactly one isolated object: ${prop.initial}. Preserve this visible geometry and color: ${visiblePropDescription(prop.description)}. Show the blank initial state only. ${lockedArtDirection(this.b.style)}. One object only, no person, handwriting, readable text, logo, duplicate or collage.`,[],'1:1');
         });
         await this.series(this.b.locations,async location=>{
             const refs=(this.b.references??[]).filter(reference=>reference.kind==='image'&&['location','style'].includes(reference.role)&&(!reference.location||reference.location===location.id)).map(reference=>this.input(reference.file));
-            await this.selectedStill('location-'+location.id,this.path(`assets/location-${location.id}.png`),`Empty establishing shot, fixed geography. ${location.description}. ${lockedArtDirection(this.b.style)}. No people, no text.`,refs,aspect(this.b));
+            await this.selectedStill('location-'+location.id,this.path(`assets/location-${location.id}.png`),`One continuous empty establishing shot with fixed geography. Exactly zero people or human silhouettes. ${location.description}. ${lockedArtDirection(this.b.style)}. One coherent location only, no lineup, repeated view, collage, character sheet or readable text.`,refs,aspect(this.b));
         });
     }
     async ensureShotAssets(shot:Shot){
@@ -791,12 +1025,12 @@ export class Production {
         const location=this.b.locations.find(item=>item.id===shot.location);
         if(location){
             const refs=(this.b.references??[]).filter(reference=>reference.kind==='image'&&['location','style'].includes(reference.role)&&(!reference.location||reference.location===location.id)).map(reference=>this.input(reference.file));
-            await this.selectedStill('location-'+location.id,this.path(`assets/location-${location.id}.png`),`Empty establishing shot, fixed geography. ${location.description}. ${lockedArtDirection(this.b.style)}. No people, no text.`,refs,aspect(this.b));
+            await this.selectedStill('location-'+location.id,this.path(`assets/location-${location.id}.png`),`One continuous empty establishing shot with fixed geography. Exactly zero people or human silhouettes. ${location.description}. ${lockedArtDirection(this.b.style)}. One coherent location only, no lineup, repeated view, collage, character sheet or readable text.`,refs,aspect(this.b));
         }
         const propIds=new Set([...Object.keys(shot.direction?.propBefore??{}),...Object.keys(shot.direction?.propAfter??{})]);
         await this.series([...propIds],async id=>{
             const prop=this.b.continuity?.props?.[id];
-            if(prop){await this.selectedStill('prop-'+id,this.path(`assets/prop-${id}.png`),`Single object reference on neutral background: ${prop.description}. ${lockedArtDirection(this.b.style)}. No text.`,[],'1:1');}
+            if(prop){await this.selectedStill('prop-'+id,this.path(`assets/prop-${id}.png`),`Canonical initial-state prop reference on a neutral background. Exactly one isolated object: ${prop.initial}. Preserve this visible geometry and color: ${visiblePropDescription(prop.description)}. Show the blank initial state only. ${lockedArtDirection(this.b.style)}. One object only, no person, handwriting, readable text, logo, duplicate or collage.`,[],'1:1');}
         });
     }
     async createTrainingDataset(character:Blueprint['characters'][number],key:string){
@@ -831,8 +1065,10 @@ export class Production {
         let row=this.state.steps[key];
         if(row?.status==='done'){
             trainedAdapter(await this.ph!.request('/characters'),trigger);
+            this.markRuntimeTask(runtimeTaskId.train(character.id),'done');
             return;
         }
+        this.markRuntimeTask(runtimeTaskId.train(character.id),'running',1);
         await this.characterAssets(character);
         row=this.trainingState(key);
         if(!row?.jobId){
@@ -850,6 +1086,7 @@ export class Production {
         }
         const adapter=trainedAdapter(await this.ph!.request('/characters'),trigger);
         this.step(key,{status:'done',adapter,jobId:row.jobId});
+        this.markRuntimeTask(runtimeTaskId.train(character.id),'done');
     }
     async trainCharacters(){
         if(this.mock||!trainingEnabled()){return;}
@@ -872,11 +1109,17 @@ export class Production {
         return this.selectedStill('end-'+s.id,dest,desc,refs,aspect(this.b));
     }
     async explicitAnchor(key:string,dest:string,source:string,description:string,refs:string[]){
-        if(this.state.steps[key]?.status==='done'){media.verify(dest,'video');return dest;}
+        if(this.state.steps[key]?.status==='done'){
+            media.verify(dest,'video');
+            this.markRuntimeTask(runtimeTaskId.asset(key),'done');
+            return dest;
+        }
+        this.markRuntimeTask(runtimeTaskId.asset(key),'running',1);
         media.ff(['-i',source,'-frames:v','1','-threads','1',dest]);media.verify(dest,'video');
         const q=await this.gate(key,[dest],refs,description);
         if(!q.pass){throw new Error('Explicit reference anchor failed QA: '+q.repair);}
         this.step(key,{status:'done',path:dest,source});
+        this.markRuntimeTask(runtimeTaskId.asset(key),'done');
         this.controlCheckpoint();
         return dest;
     }
@@ -885,13 +1128,17 @@ export class Production {
         const target=this.path(`shots/${s.id}-voice.wav`);if(!s.dialogue){media.silence(target,s.seconds);return {path:target,length:0};}
         const d=s.dialogue,c=this.b.characters.find(c=>c.id===d.speaker)!;const max=this.b.review?.attempts||1;
         for(let i=1;i<=max;i++){
+            this.markRuntimeTask(runtimeTaskId.voice(s.id),'running',i);
             const raw=this.path(`shots/${s.id}-speech-take${i}.wav`);
             await this.job(`speech-${s.id}-take${i}`,raw,()=>this.ph!.request('/speech/generate',{text:d.text,voice:c.voice,style:d.style,language:'english',seed:seed(c.id+i),wait:false}),()=>{const fixture=this.mockFixture('voice.wav');if(fixture&&d.text==='We can fix it.'){copyFileSync(fixture,raw);}else {media.mockVoice(raw,Math.min(1,s.seconds-d.lead-.15));}},'audio');
             const length=media.duration(raw);if(length+d.lead>s.seconds-.08){console.log('Voice exceeds slot, trying alternate take');continue;}
             media.padVoice(raw,target,s.seconds,d.lead);
             if(!this.mock&&this.b.review?.speech){const q=checkSpeech(target,this.path(`qa/${s.id}-speech-take${i}`),d.text,d.lead,s.seconds);if(!q.pass){continue;}}
+            this.markRuntimeTask(runtimeTaskId.voice(s.id),'done');
             return {path:target,length};
-        }throw new Error(`${s.id}: no speech take fits the line and timing`);
+        }
+        this.markRuntimeTask(runtimeTaskId.voice(s.id),'blocked');
+        throw new Error(`${s.id}: no speech take fits the line and timing`);
     }
     routeRegistry(s:Shot){return join(root(),'route-'+hash([s.engine,s.framing,s.camera,this.b.style,this.b.quality,comfyConfig(),this.b.width,this.b.height,process.env.STUDIO_VISION_MODEL]).slice(0,24)+'.json');}
     routePreference(s:Shot){const p=this.routeRegistry(s);return preferredRoute(existsSync(p)?read(p) as RouteSample[]:[]);}
@@ -937,7 +1184,11 @@ export class Production {
             }
             const finish=this.finishFor(s);
             const form:any={engine:s.engine,mode:s.dialogue?'a2v':'i2v',prompt:renderPrompt,image:anchor,audio,frames:Math.ceil(renderLength*24/8)*8+1,frame_rate:24,...generationSize(this.b),steps:8,quality:this.b.quality==='draft'?'quick':this.b.quality,h3_quality:this.b.quality,h3_length:renderLength+'s',seed:seed(this.b.id+s.id+attempt),enhance:'false',upscale:finish.mode,...(finish.method?{upscale_method:finish.method}:{}),temporal_mode:'native',open_when_done:'off',label:`${this.b.id}-${s.id}-take${attempt}`,a2v_scene_sound:s.dialogue&&s.engine==='ltx'?'on':'off',a2v_scene_prompt:soundDirection(s)+'; no speech, no music',no_music:'on'};
-            if(s.engine==='h3'){Object.assign(form,h3Speed(s,this.phospheneStatus));}
+            if(s.engine==='h3'){
+                const speed=resolveH3Speed(s,this.phospheneStatus,attempt);
+                this.step(key,{engine:s.engine,speedLane:speed.lane,speedAdaptive:speed.adaptive,speedReason:speed.reason});
+                Object.assign(form,h3Speed(s,this.phospheneStatus,attempt));
+            }
             if(s.endKeyframe){form.mode='keyframe';form.start_image=anchor;form.end_image=await this.trackProviderUpload(key,this.path(`shots/${s.id}-end.png`),'image');delete form.image;}
             if(s.engine==='ltx'&&!s.dialogue&&s.cast.length===1&&trainingEnabled()){
                 const adapter=trainedAdapter(await this.ph!.request('/characters'),triggerFor(this.b.id,s.cast[0]));
@@ -980,7 +1231,7 @@ export class Production {
         }
         if(!this.mock&&!controlled){assertNativeQuality(this.b,media.probe(raw).streams.find((x:any)=>x.codec_type==='video')||{});}
         const out=this.path(`shots/${s.id}-take${attempt}-picture.mp4`);
-        media.normalVideo(await this.upscalePicture(raw,s,attempt),out,this.b,s);
+        media.normalVideo(await this.upscalePicture(raw,s,attempt),out,this.b,s,this.mock?'repeat':undefined);
         return {raw,out};
     }
     async boundary(s:Shot,out:string,previous:{picture:string;start:number;end:number}|undefined,attempt:number){
@@ -1033,13 +1284,20 @@ export class Production {
     }
     async prepareNativeSequences(){
         await this.series(this.nativeGroups,async group=>{
-            const first=this.b.shots.find(shot=>shot.id===group.shots[0])!;
-            await this.prepareShotAnchors(first);
-            const combined=this.path(`shots/${group.id}-combined.mp4`);
-            await this.renderNativeGroup(group,combined,this.path(`shots/${first.id}-anchor.png`));
-            media.verify(combined,'audio',group.seconds);
-            media.assertAudioCoverage(combined,group.seconds);
-            await this.splitNativeGroup(group,combined);
+            this.markRuntimeTask(runtimeTaskId.group(group.id),'running',1);
+            try{
+                const first=this.b.shots.find(shot=>shot.id===group.shots[0])!;
+                await this.prepareShotAnchors(first);
+                const combined=this.path(`shots/${group.id}-combined.mp4`);
+                await this.renderNativeGroup(group,combined,this.path(`shots/${first.id}-anchor.png`));
+                media.verify(combined,'audio',group.seconds);
+                media.assertAudioCoverage(combined,group.seconds);
+                await this.splitNativeGroup(group,combined);
+                this.markRuntimeTask(runtimeTaskId.group(group.id),'done');
+            }catch(error){
+                this.markRuntimeTask(runtimeTaskId.group(group.id),'blocked');
+                throw error;
+            }
         });
     }
     async priorVisualMemory(s:Shot,history:ApprovedShot[]){
@@ -1061,6 +1319,7 @@ export class Production {
         media.verify(out,'video',s.seconds);
         const boundary=await this.boundary(s,out,previous,approved.take);
         if(!boundary.pass){throw new Error('Reused take failed boundary QA: '+s.id+'; create a revision.');}
+        this.markRuntimeTask(runtimeTaskId.shot(s.id),'done');
         return {raw,out};
     }
     audioCandidateRepair(s:Shot,result:{raw:string;out:string},take:number){
@@ -1112,6 +1371,10 @@ export class Production {
             const sync=phonemeGate(result.raw,voice,s.dialogue.text,this.path(`qa/${s.id}-phoneme-take${take}.json`),s.seconds);
             if(!sync.pass){return 'Make mouth shapes follow the supplied spoken audio.';}
         }
+        const lipSync=lipSyncDiagnostics(result.raw,this.path(`qa/${s.id}-take${take}`));
+        if(lipSync?.blocking){
+            return 'Re-render a fresh seed with the same supplied line and one well-lit visible speaker; mouth motion must follow the speech envelope, especially at the opening and final word.';
+        }
         return '';
     }
     recordCandidateRoute(s:Shot,take:number,pass:boolean,elapsed:number){
@@ -1124,13 +1387,13 @@ export class Production {
         if(audioRepair){return {pass:false,repair:audioRepair,judgment:undefined};}
         const technicalRepair=this.technicalCandidateRepair(s,result,take);
         if(technicalRepair){return {pass:false,repair:technicalRepair,judgment:undefined};}
+        const speechRepair=this.speechCandidateRepair(s,result,voice,take);
+        if(speechRepair){return {pass:false,repair:speechRepair,judgment:undefined};}
         const judgment=await this.visualCandidateReview(s,result,take,memory);
         if(!judgment.pass){
             this.recordCandidateRoute(s,take,false,Date.now()-started);
             return {pass:false,repair:'Correction: '+judgment.repair,judgment};
         }
-        const speechRepair=this.speechCandidateRepair(s,result,voice,take);
-        if(speechRepair){return {pass:false,repair:speechRepair,judgment};}
         const boundary=await this.boundary(s,result.out,previous,take);
         this.recordCandidateRoute(s,take,boundary.pass,Date.now()-started);
         if(!boundary.pass){return {pass:false,repair:boundaryRepair(boundary.repair),judgment};}
@@ -1147,11 +1410,14 @@ export class Production {
         const takes=Array.from({length:policy.attempts},(_,index)=>index+1);
         await this.series(takes,async take=>{
             if(takeSelectionComplete(candidates,policy.target)){return;}
+            this.markRuntimeTask(runtimeTaskId.shot(s.id),'running',take);
             const started=Date.now();
             const result=await this.videoTake(s,voice,take,repair,previous);
             const reviewStarted=Date.now();
             const metrics={
                 engine:this.state.steps['video-'+s.id+'-take'+take]?.engine||s.engine,
+                speedLane:this.state.steps['video-'+s.id+'-take'+take]?.speedLane??null,
+                speedReason:this.state.steps['video-'+s.id+'-take'+take]?.speedReason??null,
                 renderAndNormalizeMs:reviewStarted-started,
                 shot:s.id,take,frameSize:[this.b.width,this.b.height],mock:this.mock
             };
@@ -1170,8 +1436,12 @@ export class Production {
         });
         const best=rankAccepted(candidates);
         atomic(this.path(`qa/${s.id}-video-selection.json`),{policy,earlyExit:excellence,selected:best?.take??null,accepted:candidates.map(candidate=>({take:candidate.take,judgment:candidate.judgment??null})),note:'Visual model scores are sampled heuristics; all technical/audio/motion/boundary gates still pass before an excellent video candidate can stop extra takes.'});
-        if(!best){throw new Error(`${s.id}: no acceptable video take; inspect qa/`);}
+        if(!best){
+            this.markRuntimeTask(runtimeTaskId.shot(s.id),'blocked');
+            throw new Error(`${s.id}: no acceptable video take; inspect qa/`);
+        }
         this.step('approved-'+s.id,{status:'done',path:best.value.out,take:best.take});
+        this.markRuntimeTask(runtimeTaskId.shot(s.id),'done');
         return best.value;
     }
     async generateRegeneratedSound(s:Shot,raw:string,scenePath:string){
@@ -1181,6 +1451,7 @@ export class Production {
         let accepted=false;
         await this.series(Array.from({length:budget},(_,index)=>index+1),async attempt=>{
             if(accepted){return;}
+            this.markRuntimeTask(runtimeTaskId.sound(s.id),'running',attempt);
             const customAudio=!this.mock&&!!process.env.STUDIO_MMAUDIO_BIN;
             const soundVideo=this.path(`shots/${s.id}-sound-take${attempt}.${customAudio?'wav':'mp4'}`);
             if(customAudio){
@@ -1198,11 +1469,15 @@ export class Production {
                 media.audioTrack(soundVideo,scenePath,s.seconds);
                 accepted=true;
                 this.step('sound-approved-'+s.id,{status:'done',take:attempt,path:soundVideo});
+                this.markRuntimeTask(runtimeTaskId.sound(s.id),'done');
             }catch(error){
                 atomic(this.path(`qa/${s.id}-sound-take${attempt}.json`),{pass:false,error:String(error)});
             }
         });
-        if(!accepted){throw new Error(s.id+' no acceptable generated sound take; video retained, inspect qa/');}
+        if(!accepted){
+            this.markRuntimeTask(runtimeTaskId.sound(s.id),'blocked');
+            throw new Error(s.id+' no acceptable generated sound take; video retained, inspect qa/');
+        }
     }
     async generateSceneSound(s:Shot,raw:string,finalVoice:string){
         const scenePath=this.path(`shots/${s.id}-scene.wav`);
@@ -1249,6 +1524,7 @@ export class Production {
             copyFileSync(extra[0],destination);
             const judgment=await this.gate('continuous-anchor-'+s.id,[destination],this.refs(s),shotPrompts(this.b,s).still);
             if(!judgment.pass){throw new Error('Continuation anchor failed QA: '+s.id);}
+            this.markRuntimeTask(runtimeTaskId.asset(`still-${s.id}`),'done');
         }else{
             await this.anchor(s,extra);
         }
@@ -1324,6 +1600,7 @@ export class Production {
     }
     async prepareProduction(){
         await this.preflight();
+        this.initializeRuntimePlan();
         if(this.b.music.mode==='file'){this.input(this.b.music.file!);}
         this.b.shots.forEach(shot=>shot.cues?.forEach(cue=>this.input(cue.file)));
         this.reuseParent();
@@ -1348,7 +1625,9 @@ export class Production {
         }
         const raw=this.b.music.mode==='file'?this.input(this.b.music.file!):join(directory,'music-raw.wav');
         if(this.b.music.mode==='yue2'){
+            this.markRuntimeTask(runtimeTaskId.master('music'),'running',1);
             await this.job('music',raw,()=>this.ph!.form('/queue/add',{mode:'music',engine:'music',music_style:scorePrompt(this.b),music_instrumental:'on',music_max_seconds:Math.ceil(cursor),music_title:this.b.title,seed:seed(this.b.id)}),()=>media.mockVoice(raw,cursor),'audio');
+            this.markRuntimeTask(runtimeTaskId.master('music'),'done');
         }
         const fit=fitScore(raw,music,cursor);
         atomic(this.path('qa/soundtrack.json'),{mode:this.b.music.mode,plan:scorePlan(this.b),fit,note:'Crossfades and gain envelope are deterministic; musical beat alignment and emotional impact require listening.'});
@@ -1368,13 +1647,17 @@ export class Production {
         return languagesUsed;
     }
     async assembleMaster(produced:any){
+        this.markRuntimeTask(runtimeTaskId.master('assemble'),'running',1);
         const audioDirectory=this.path('audio');
         const picture=media.concat(produced.pictures,this.path('exports/picture.mp4'));
         const voice=media.concat(produced.dialogue,join(audioDirectory,'dialogue.wav'));
         const scene=media.concat(produced.ambience,join(audioDirectory,'scene.wav'));
         const music=await this.prepareMusic(audioDirectory,produced.cursor);
         const sfx=media.cueBus(produced.cues,join(audioDirectory,'sfx.wav'),produced.cursor);
+        this.markRuntimeTask(runtimeTaskId.master('assemble'),'done');
+        this.markRuntimeTask(runtimeTaskId.master('mix'),'running',1);
         const master=media.mix(audioDirectory,voice,scene,music,sfx,produced.cursor,this.b.audioProfile);
+        this.markRuntimeTask(runtimeTaskId.master('mix'),'done');
         const languagesUsed=this.writeSubtitleFiles(produced.subtitles,produced.translations);
         const candidate=this.path('exports/final.pending.mp4');
         const subtitleArgs=subtitleMux(this.b.subtitles??'both',produced.subtitles.length>0,name=>this.path('exports/'+name));
@@ -1386,6 +1669,7 @@ export class Production {
         const loudness=media.assertMaster(candidate,intentionalSilence);
         const frameGate=decodedFrameGate(candidate,Math.round(produced.cursor*this.b.fps));
         this.step('final-decode',{status:'done'});
+        this.markRuntimeTask(runtimeTaskId.master('decode'),'done');
         return {candidate,intentionalSilence,loudness,frameGate,languagesUsed};
     }
     async reviewFinalFilm(candidate:string,frameGate:ReturnType<typeof decodedFrameGate>,timeline:any[]){
@@ -1394,6 +1678,7 @@ export class Production {
         if(useFilmQA){
             const windows=filmReviewWindows(this.b);
             await this.series(windows,async (window,index)=>{
+                this.markRuntimeTask(runtimeTaskId.review(index),'running',1);
                 this.step('film-review-'+index,{status:'running'});
                 const targets=window.flatMap(shot=>[.12,.5,.88].map((fraction,sample)=>{
                     const path=this.path(`qa/film-${index}-${shot.id}-${sample}.jpg`);
@@ -1405,6 +1690,7 @@ export class Production {
                 const judgment=await this.gate('film-window-'+index,targets,refs,prompt);
                 reviews.push({shots:window.map(shot=>shot.id),pass:judgment.pass,repair:judgment.repair});
                 this.step('film-review-'+index,{status:judgment.pass?'done':'failed'});
+                this.markRuntimeTask(runtimeTaskId.review(index),judgment.pass?'done':'blocked');
             });
         }
         const boundaryChecks=timeline.slice(1).map((current,index)=>{
@@ -1420,6 +1706,7 @@ export class Production {
         atomic(this.path('qa/final-boundaries.json'),boundaryChecks);
         const audioGate=masterSoundGate(candidate,this.b);
         this.step('final-audio',{status:audioGate.every(item=>item.pass)?'done':'failed'});
+        this.markRuntimeTask(runtimeTaskId.master('final-audio'),audioGate.every(item=>item.pass)?'done':'blocked');
         const report={pacing:pacingReport(this.b),frameGate,audioGate,boundaries:boundaryChecks,visualReview:useFilmQA?'dense ordered windows: 3 frames per shot':'not run',windows:reviews,technicalPass:true,artisticApproval:'human review required',unverified:['exact lip sync unless external evaluator configured','event-level audio sync','full motion physics','audience emotional response']};
         atomic(this.path('qa/film-supervisor.json'),report);
         const silent=audioGate.filter(item=>!item.pass);
@@ -1452,7 +1739,7 @@ export class Production {
         let burnedBilingual='not requested';
         if(burned.requested){burnedBilingual=burned.filter?'rendered':'unavailable; selectable tracks retained';}
         atomic(this.path('exports/report.json'),{
-            mock:this.mock,referenceProfile:REFERENCE_PROFILE_ID,hardware:hardwareProfile(),reuse:this.state.reuse??null,
+            mock:this.mock,referenceProfile:REFERENCE_PROFILE_ID,referenceStyle:styleReferencePolicy(),hardware:hardwareProfile(),reuse:this.state.reuse??null,
             mediaRoute:this.b.mediaRoute??'auto',upscaleMethod:aiUpscale(this.b)?'ai':process.env.STUDIO_PHOSPHENE_FINISH||'auto',
             seconds:produced.cursor,shots:produced.timeline.length,takePolicy:qualityPolicy(this.b,this.mock),speechQA,burnedBilingualSubtitles:burnedBilingual,
             outputSettings:{encoding:videoEncoding(this.b.quality),fps:this.b.fps,width:this.b.width,height:this.b.height,subtitles:this.b.subtitles??'both',fpsMethod:motionMethod(),provider:this.mock?'mock':provider(),phonemeQA:!this.mock&&process.env.STUDIO_PHONEME_QA==='1'?'external evaluator':'not run'},
@@ -1480,6 +1767,7 @@ export class Production {
         return requested&&burnFilter;
     }
     publishFinal(candidate:string,produced:any,intentionalSilence:boolean,final:string,timeline:any[],languagesUsed:string[],burnedRendered:boolean){
+        this.markRuntimeTask(runtimeTaskId.export(),'running',1);
         const disclosed=this.path('exports/final.disclosed.mp4');
         embedAIDisclosure(candidate,disclosed);
         const claim=this.path('exports/provenance-claim.json');
@@ -1494,6 +1782,7 @@ export class Production {
         const provenance=buildProvenanceManifest(this.b,mediaFiles,{state:this.state,timeline,pipelineVersion:PIPELINE_VERSION,blueprintPath:this.path('blueprint.json'),projectDir:this.dir,sourceDir:this.sourceDir,signed:signature.signed,signerNote:signature.action});
         const masterMedia=provenance.media.find(mediaFile=>mediaFile.label==='master');
         if(!masterMedia){throw new Error('Final master missing from provenance manifest');}
+        this.markRuntimeTask(runtimeTaskId.export(),'done');
         this.state.outputSha256=masterMedia.sha256;
         atomic(this.path('exports/provenance.json'),provenance);
         this.state.files=['film-supervisor.json','studio-plan.json','final.mp4','report.json','provenance.json','provenance-claim.json','timeline.json','timeline.edl','timeline.fcp.xml','timeline.csv','sequence-plan.json','audio-events.json','soundtrack-plan.json','visual-memory.json',...languagesUsed.filter(()=>produced.subtitles.length>0).flatMap(language=>[language+'.srt',language+'.vtt'])];

@@ -31,12 +31,14 @@ export type ReferenceAsset = {
         source?: string;
     };
 };
+export const audioProfiles=['action','drama','balanced'] as const;
+export type AudioProfile=typeof audioProfiles[number];
 export type Shot = {
     cinematic?: CinematicPlan;
     referenceIds?: string[];
     endKeyframe?: boolean; // H3 non-dialogue only
     motionExpected?: boolean; // reject extended freeze when explicitly moving
-    h3Speed?: 'best'|'flex'|'tristep'|'turbo';
+    h3Speed?: 'auto'|'best'|'flex'|'tristep'|'turbo';
     direction?: Direction;
     soundMode?: 'native' | 'regenerate' | 'silent';
     id: string;
@@ -88,7 +90,7 @@ export type Blueprint = {
         licenceReviewAccepted?: boolean;
     };
     continuity?: Continuity;
-    audioProfile?: 'action' | 'drama' | 'balanced';
+    audioProfile?: AudioProfile;
     review?: { mode: 'technical' | 'vision'; attempts: number; threshold: number; speech?: boolean };
     id: string;
     title: string;
@@ -115,9 +117,10 @@ export type Blueprint = {
         };
     };
 };
-const voices = new Set(['ryan', 'aiden', 'serena', 'vivian', 'uncle_fu', 'dylan', 'eric', 'ono_anna', 'sohee']);
+export const characterVoices=['ryan', 'aiden', 'serena', 'vivian', 'uncle_fu', 'dylan', 'eric', 'ono_anna', 'sohee'] as const;
+const voices = new Set<string>(characterVoices);
 export const dialogueStyles = ['natural', 'warm', 'excited', 'deadpan', 'dramatic', 'whisper', 'sad', 'angry'] as const;
-export const dialogueContract = `Dialogue contract: omit dialogue for a silent shot. Otherwise dialogue is ONE object with all five keys: speaker (exact ID in that shot's cast), text (nonempty English line), translation (nonempty Vietnamese translation even when subtitles are off), style (one of ${dialogueStyles.join(', ')}), lead (numeric seconds, 0 through shot.seconds minus 0.5). No emotion aliases, no multiple speakers per shot. At most 3.5 words per remaining second, preferably 2–2.5. Use soundMode native and do not enable endKeyframe for speaking shots.`;
+export const dialogueContract = `Dialogue contract: omit dialogue for a silent shot. Otherwise dialogue is ONE object with all five keys: speaker (exact ID in that shot's cast), text (nonempty English line), translation (nonempty Vietnamese translation even when subtitles are off), style (one of ${dialogueStyles.join(', ')}), lead (numeric seconds, 0 through shot.seconds minus 0.5). Select the delivery style to express direction.emotion, not a generic neutral reading, and leave a quiet facial-reaction beat around the line. No emotion aliases, no multiple speakers per shot. At most 3.5 words per remaining second, preferably 2–2.5. Use soundMode native and do not enable endKeyframe for speaking shots.`;
 export const referenceContract = `Optional root references are a role-tagged multimodal manifest, maximum 50 assets. Each asset has id, kind (image/video/audio), role (character, wardrobe, location, prop, style, first_frame, end_frame, motion, depth, pose, canny, segmentation, voice, audio), description, relative file path, and rights.basis/confirmed copied from operator-supplied metadata. A shot selects assets through referenceIds. Image roles are compiled into reference-conditioned still generation; first_frame/end_frame become explicit anchors. Video/audio control assets remain local and are only submitted through an explicitly configured compatible adapter, never guessed or uploaded to an unsupported API. Do not invent references or source metadata.`;
 export const sequenceContract = `Optional root sequence controls native chaining: {"mode":"auto","maxShots":4}. auto uses a capability-checked local strategy and safely falls back to per-shot generation; native blocks rather than silently falls back when the requested native strategy is unavailable; per-shot disables native grouping. Native groups are still split into per-shot candidates and pass the same vision, motion, audio and boundary gates.`;
 function normalizeDialogue(s: any) {
@@ -176,7 +179,12 @@ function validateCollections(b:any){
         req(arr.every(x => x && id(x.id)), key + ' ids');
         req(new Set(arr.map(x => x.id)).size === arr.length, key + ' duplicate id');
     }
-    for (const character of b.characters){req(text(character.description) && voices.has(character.voice), 'character description/voice: ' + character.id);}
+    for (const character of b.characters){
+        req(text(character.description),`character ${character.id} description is required and must be nonblank`);
+        req(typeof character.voice==='string'&&voices.has(character.voice),`character ${character.id} voice is required and must be exactly one of: ${characterVoices.join(', ')}`);
+        const extra=Object.keys(character).filter(key=>!['id','description','voice'].includes(key));
+        req(!extra.length,`character ${character.id} has unsupported fields: ${extra.join(', ')}`);
+    }
     for (const location of b.locations){req(text(location.description), 'location description: ' + location.id);}
 }
 
@@ -238,9 +246,9 @@ function validateCues(s:Shot){
 }
 
 function validateShotOptions(s:Shot){
-    if(s.endKeyframe!==undefined){req(typeof s.endKeyframe==='boolean'&&(!s.endKeyframe||(s.engine==='h3'&&!s.dialogue&&[3,5,10].includes(s.seconds)&&!!s.direction?.endFrame&&(!s.h3Speed||s.h3Speed==='best'))),s.id+' endKeyframe requires H3 Best, 3/5/10 seconds, endFrame and no dialogue');}
+    if(s.endKeyframe!==undefined){req(typeof s.endKeyframe==='boolean'&&(!s.endKeyframe||(s.engine==='h3'&&!s.dialogue&&[3,5,10].includes(s.seconds)&&!!s.direction?.endFrame&&(!s.h3Speed||['auto','best'].includes(s.h3Speed)))),s.id+' endKeyframe requires H3 Best-compatible policy, 3/5/10 seconds, endFrame and no dialogue');}
     if(s.motionExpected!==undefined){req(typeof s.motionExpected==='boolean',s.id+' motionExpected must be boolean');}
-    if(s.h3Speed!==undefined){req(s.engine==='h3'&&['best','flex','tristep','turbo'].includes(s.h3Speed)&&(!s.dialogue||s.h3Speed==='best'),s.id+' H3 speed incompatible');}
+    if(s.h3Speed!==undefined){req(s.engine==='h3'&&['auto','best','flex','tristep','turbo'].includes(s.h3Speed)&&(!s.dialogue||['auto','best'].includes(s.h3Speed)),s.id+' H3 speed incompatible');}
     if(s.soundMode!==undefined){req(['native','regenerate','silent'].includes(s.soundMode)&&(!s.dialogue||s.soundMode==='native'),s.id+' soundMode incompatible with dialogue');}
 }
 
@@ -264,7 +272,9 @@ function validateMusic(b:any){
 }
 
 function validateReviewAndAudio(b:any){
-    if(b.audioProfile){req(['action','drama','balanced'].includes(b.audioProfile),'audio profile');}
+    if(b.audioProfile!==undefined){
+        req(audioProfiles.includes(b.audioProfile as AudioProfile),'audioProfile must be exactly one of: '+audioProfiles.join(', '));
+    }
     if(b.review){req(['technical','vision'].includes(b.review.mode)&&Number.isInteger(b.review.attempts)&&num(b.review.attempts,1,3)&&num(b.review.threshold,0.5,1)&&(b.review.speech===undefined||typeof b.review.speech==='boolean'),'review config');}
 }
 

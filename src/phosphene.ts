@@ -1,6 +1,7 @@
 import {readdir,readFile,stat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {basename,join} from 'node:path';
+import {Agent as UndiciAgent} from 'undici';
 import {checkpointControl,productionControlSignal,sleepWithProductionControl} from './job-control.ts';
 
 export class ApiError extends Error {
@@ -16,6 +17,55 @@ export type PhospheneWaitSnapshot={
     status:any;
     error?:string;
 };
+
+export type DirectImageRequest={
+    prompt:string;
+    seed:number;
+    engine:string;
+    aspect:string;
+    refs:string[];
+    submittedAt:number;
+};
+
+function directImageEngineFamily(value:string){
+    const engine=value.toLowerCase();
+    if(engine.startsWith('flux3')||engine==='flux3'){return 'flux3';}
+    if(engine.startsWith('h3image')||engine==='h3-image'){return 'h3image';}
+    if(engine.startsWith('ph3image')||engine==='p-h3-image'){return 'ph3image';}
+    if(engine.startsWith('ming')||engine==='ming-image'){return 'ming';}
+    if(engine.startsWith('h3restyle')||engine==='h3restyle'){return 'h3restyle';}
+    return engine;
+}
+
+function sameStringSet(left:unknown,right:unknown){
+    if(!Array.isArray(left)||!Array.isArray(right)||left.length!==right.length){return false;}
+    const sortedLeft=[...left].map(String).sort((a,b)=>a.localeCompare(b));
+    const sortedRight=[...right].map(String).sort((a,b)=>a.localeCompare(b));
+    return sortedLeft.every((value,index)=>value===sortedRight[index]);
+}
+
+export function findDirectImageResult(rows:unknown,request:DirectImageRequest){
+    if(!Array.isArray(rows)){return null;}
+    const expectedEngine=directImageEngineFamily(request.engine);
+    const matches=rows.filter((row:any)=>{
+        const generatedAt=Number(row?.generated_at);
+        return row?.prompt===request.prompt&&
+            Number(row?.seed)===request.seed&&
+            directImageEngineFamily(String(row?.engine||''))===expectedEngine&&
+            sameStringSet(row?.refs,request.refs)&&
+            Number.isFinite(generatedAt)&&
+            generatedAt*1000>=request.submittedAt-5000&&
+            typeof row?.png_path==='string';
+    });
+    matches.sort((left:any,right:any)=>Number(right.generated_at)-Number(left.generated_at));
+    return matches[0]??null;
+}
+
+const phospheneHttp=new UndiciAgent({
+    connectTimeout:30_000,
+    headersTimeout:2*60*60_000,
+    bodyTimeout:2*60*60_000
+});
 
 function currentProgressSuffix(progress:any){
     if(!Number.isFinite(Number(progress?.pct))){return '';}
@@ -49,7 +99,9 @@ export function phospheneBusyReason(status:any){
 
 export function isTransientPhospheneError(error:unknown){
     if(error instanceof ApiError){return [408,429,502,503,504].includes(error.status);}
-    const message=String(error);
+    let message='';
+    if(error instanceof Error){message=error.message;}
+    else if(typeof error==='string'){message=error;}
     return /fetch failed|headers? timeout|body timeout|socket|ECONN|ENOTFOUND|network error|temporarily unavailable|timed?\s*out|GPU (?:is )?busy/i.test(message);
 }
 
@@ -144,6 +196,7 @@ async function connectPhosphene(candidate:string){
 export class Phosphene {
     url:string;
     info:any;
+    private lastRediscoveryAt=0;
     constructor(url:string,info:any){
         const parsed=new URL(url);
         if(!isLoopbackHttp(parsed)||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash){
@@ -161,6 +214,13 @@ export class Phosphene {
         throw new Error('Open Phosphene first; check Help > Connect an agent or PHOSPHENE_URL. Only loopback allowed.');
     }
 
+    async rediscover(){
+        const discovered=await Phosphene.discover();
+        this.url=discovered.url;
+        this.info=discovered.info;
+        return this;
+    }
+
     async request(path:string,body?:any,timeout=30000){
         const operation=productionControlSignal(timeout);
         try{
@@ -170,8 +230,9 @@ export class Phosphene {
                 headers:requestHeaders(body),
                 redirect:'error',
                 cache:'no-store',
-                signal:operation.signal
-            });
+                signal:operation.signal,
+                dispatcher:phospheneHttp
+            } as RequestInit & {dispatcher:UndiciAgent});
             const raw=await response.text();
             let data:any;
             try{data=JSON.parse(raw);}
@@ -222,7 +283,17 @@ export class Phosphene {
             onWait?.({reason,status});
         }catch(error){
             if(!isTransientPhospheneError(error)){throw error;}
-            onWait?.({reason:'Chờ Phosphene kết nối lại rồi Studio sẽ tự tiếp tục.',status:null,error:String(error)});
+            let reason='Chờ Phosphene kết nối lại rồi Studio sẽ tự tiếp tục.';
+            if(Date.now()-this.lastRediscoveryAt>=5000){
+                this.lastRediscoveryAt=Date.now();
+                try{
+                    await this.rediscover();
+                    reason=`Đã tìm lại Phosphene tại ${this.url}; kiểm tra provider trước khi tiếp tục.`;
+                }catch{
+                    reason='Chờ Phosphene khởi động lại rồi Studio sẽ tự kết nối, không submit trùng job.';
+                }
+            }
+            onWait?.({reason,status:null,error:String(error)});
         }
         await sleepWithProductionControl(pollMs);
         return this.waitForIdleLoop(onWait,pollMs);
@@ -304,8 +375,9 @@ export class Phosphene {
             try{
                 const response=await fetch(this.url+'/file?'+new URLSearchParams({path}),{
                     signal:operation.signal,
-                    redirect:'error'
-                });
+                    redirect:'error',
+                    dispatcher:phospheneHttp
+                } as RequestInit & {dispatcher:UndiciAgent});
                 if(!response.ok){throw new Error('Cannot fetch '+path);}
                 await writeFile(dest+'.part',Buffer.from(await response.arrayBuffer()));
             }catch(error){
@@ -316,5 +388,11 @@ export class Phosphene {
         }
         await rename(dest+'.part',dest);
         return dest;
+    }
+
+    async libraryImages(){
+        const result=await this.request('/library/images',undefined,30000);
+        if(!Array.isArray(result?.images)){throw new TypeError('Phosphene image library response is invalid');}
+        return result.images;
     }
 }

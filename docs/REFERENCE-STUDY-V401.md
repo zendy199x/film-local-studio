@@ -1,14 +1,16 @@
 # Reference-informed production — v4.1
 
-## Seven-current-reference profile
+## Nine-current-reference profile
 
-The seven MP4s supplied for the current profile were measured locally. All are
+The nine MP4s supplied for the current profile were measured locally. All are
 1276x720 at 30 fps with 44.1 kHz stereo AAC. Scene-change counts use an FFmpeg
 scene threshold of 0.32 and are not exact manual edit lists.
 
 | Reference | Seconds | Candidate segments | Median segment | LUFS | LRA | True peak |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0fa6 | 30.07 | 7 | 4.10 s | -14.2 | 5.7 LU | -0.7 dBFS |
 | 157a | 100.20 | 36 | 2.12 s | -14.2 | 5.4 LU | +1.2 dBFS |
+| 1bf9 | 30.07 | 10 | 2.90 s | -14.4 | 6.2 LU | -0.7 dBFS |
 | 29b6 | 56.67 | 23 | 2.07 s | -14.2 | 4.6 LU | 0.0 dBFS |
 | 2b0a | 58.20 | 33 | 1.87 s | -14.1 | 3.0 LU | -0.4 dBFS |
 | 5d51 | 54.33 | 9 | 3.73 s | -14.1 | 3.6 LU | -1.4 dBFS |
@@ -47,7 +49,7 @@ No source frame, story, character, logo or soundtrack is copied into new output.
 
 The original local clips available in the conversation were deduplicated by
 SHA-256 and inspected across 24 evenly spaced frames each, with full-frame
-FFmpeg scene scoring and approximately 6 fps optical-flow sampling. The seven
+FFmpeg scene scoring and approximately 6 fps optical-flow sampling. The nine
 current files are all 1276×720 at 30 fps. The analysis does not establish exact
 audio sync, source model identity or artistic equivalence. No reference
 imagery or soundtrack is embedded in the distribution.
@@ -64,7 +66,7 @@ imagery or soundtrack is embedded in the distribution.
 - 66e5: office, transit and quiet emotional interaction with a dog.
 - 9b0e: work/journey montage, warm/cool contrast, emotional payoff.
 
-Across the seven current files, the reusable grammar stays consistent while the
+Across the nine current files, the reusable grammar stays consistent while the
 palette changes: establish geography, alternate medium action with precise
 contact/object inserts and reaction close-ups, preserve identity and prop
 contact, let physical action resolve, and finish on a readable emotional
@@ -81,7 +83,7 @@ content.
 
 ## Implementation
 
-- The default Film Brief receives seven-reference visual, pacing and sound
+- The default Film Brief receives nine-reference visual, pacing and sound
   direction. A saved draft that exactly matches the previous default is
   migrated once; edited or cleared creative fields are preserved.
 - The master prompt receives reference-informed staging, reaction,

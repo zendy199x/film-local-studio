@@ -25,6 +25,8 @@ import {applyRevision,proposeRevision,revisionPrompt} from './revision.ts';
 import {verifyOllamaModel} from './vision.ts';
 import {readProductionControl, type ProductionControl, type ProductionControlAction} from './job-control.ts';
 import {activeProductionStep,directPhospheneCancelAllowed,jobRuntime} from './job-runtime.ts';
+import {buildProductionPreview,resolveProductionPreviewArtifact} from './production-preview.ts';
+import {styleReferencePolicy} from './style-references.ts';
 import {acquireStudioLock,releaseStudioLock,studioLockPath,studioLockStatus,transferStudioLock,StudioLockActiveError,type StudioLockLease} from './studio-lock.ts';
 
 type RequestJob={
@@ -299,6 +301,7 @@ function authorizeRemoteRequest(req:IncomingMessage,res:ServerResponse,url:URL,r
 
 function contentType(name:string){
     if(name.endsWith('.mp4')){return 'video/mp4';}
+    if(name.endsWith('.png')){return 'image/png';}
     if(name.endsWith('.json')){return 'application/json';}
     if(name.endsWith('.vtt')){return 'text/vtt; charset=utf-8';}
     if(name.endsWith('.xml')){return 'application/xml; charset=utf-8';}
@@ -315,6 +318,17 @@ function workerFailure(code:number|null,stderr:string){
 function isStudioLockHandoffFailure(error:unknown){
     const message=String(error);
     return /Studio lock exists:|Studio is already working in process|Studio lock is being initialized|Studio lock inheritance is invalid|Studio lock owner is no longer running|Studio lock ownership changed before worker transfer/.test(message);
+}
+
+export function isDroppedWorkerFailure(error:unknown){
+ const message=String(error);
+ return /Worker exit (?:null|SIG[A-Z0-9]+)|Worker process exited before updating/i.test(message);
+}
+
+export function canAutoRecoverDroppedWorker(error:unknown,state:any){
+ if(!isDroppedWorkerFailure(error)){return false;}
+ const active=activeProductionStep(state);
+ return Boolean(active&&(active.row?.jobId||isRecoverableDirectImageStep(active.key,active.row)));
 }
 
 function archiveReason(job:RequestJob,resumeCompatibility?:any){
@@ -934,11 +948,25 @@ export function startStudioServer(){
         }
     }
 
+    function jobProductionPreview(job:RequestJob,state:any,blueprint:any){
+        const folder=projectJobFolder(job);
+        if(!folder||!blueprint){return null;}
+        const checkpoint=state??{
+            id:blueprint.id,
+            status:'new',
+            steps:{},
+            updatedAt:job.updatedAt??job.createdAt
+        };
+        return buildProductionPreview(work,folder,blueprint,checkpoint);
+    }
+
     function jobView(job:RequestJob,livePhosphene:any=null){
         const compatibility=resumeCompatibility(job);
         const state=projectState(job);
         const blueprint=readableBlueprint(job);
         const validBlueprint=blueprint&&!('error' in blueprint)?blueprint:undefined;
+        const projectFolder=projectJobFolder(job);
+        const projectPath=projectFolder?join(work,projectFolder):null;
         const taskClock=taskClockFor(job,state);
         const endedAt=['done','cancelled'].includes(job.status)
             ?job.lastRunEndedAt??job.updatedAt
@@ -960,12 +988,17 @@ export function startStudioServer(){
             };
             runtime.updatedAt=job.waitingFor.updatedAt;
         }
+        const productionPreview=jobProductionPreview(job,state,validBlueprint);
         return {
             ...job,
             displayStatus:job.control&&['running','queued','waiting_external'].includes(job.status)?'stopping':job.status,
             log:studioLogSummary(job),
             rawLogAvailable:Boolean(studioLog(job)),
+            projectFolder,
+            projectPath,
+            projectPathReady:Boolean(projectPath&&existsSync(join(projectPath,'state.json'))),
             runtime,
+            productionPreview,
             checkpoint:state?{
                 phase:state.phase,
                 current:state.current,
@@ -1244,6 +1277,27 @@ export function startStudioServer(){
         return true;
     }
 
+    function prepareWorkerDropRecovery(job:RequestJob,state:any,reason:string){
+        if(!state){return false;}
+        const active=activeProductionStep(state);
+        if(!active||!active.row?.jobId&&!isRecoverableDirectImageStep(active.key,active.row)){return false;}
+        clearTransientDirectStep(state);
+        state.status='interrupted';
+        state.error=reason;
+        delete state.runtime;
+        delete state.waitingFor;
+        atomic(projectStatePath(job)!,state);
+        job.status='waiting_external';
+        job.waitingFor={provider:'phosphene',reason,updatedAt:new Date().toISOString()};
+        job.autoRecovery={
+            attempts:(job.autoRecovery?.attempts??0)+1,
+            lastError:reason,
+            detectedAt:new Date().toISOString()
+        };
+        save(job);
+        return true;
+    }
+
     function prepareExternalResume(job:RequestJob,state:any){
         clearTransientDirectStep(state);
         delete state.error;
@@ -1259,6 +1313,31 @@ export function startStudioServer(){
             }
         ];
         atomic(projectStatePath(job)!,state);
+        if(job.project&&!job.planOnly){
+            const compatibility=withExecution(
+                job.execution??defaultExecution(),
+                ()=>checkpointResumeCompatibility(requestBlueprintPath(job),job.mock===true)
+            );
+            if(!compatibility.compatible){
+                job.status='blocked';
+                job.error=compatibility.reason;
+                delete job.waitingFor;
+                save(job);
+                return;
+            }
+            if(compatibility.migrationRequired){
+                const style=styleReferencePolicy();
+                const safeStyleMigration=style.ready&&state.styleReferenceFingerprint!==style.fingerprint;
+                if(!safeStyleMigration){
+                    job.status='interrupted';
+                    job.error=compatibility.reason+' Use "Tiếp tục với policy mới" to confirm the runtime change.';
+                    delete job.waitingFor;
+                    save(job);
+                    return;
+                }
+                job.checkpointPolicyMigration=true;
+            }
+        }
         job.status='queued';
         delete job.error;
         delete job.waitingFor;
@@ -1306,6 +1385,13 @@ export function startStudioServer(){
             delete job.waitingFor;
             return;
         }
+        if(isDroppedWorkerFailure(error)&&prepareWorkerDropRecovery(
+            job,
+            projectState(job),
+            'Studio worker exited unexpectedly. Studio is reconciling the active provider job and will resume from the saved checkpoint.'
+        )){
+            return;
+        }
         const outcome=workerFailureStatus(job,error);
         job.status=outcome.status;
         job.error=outcome.error;
@@ -1342,6 +1428,7 @@ export function startStudioServer(){
         const runStartedAt=new Date().toISOString();
         job.firstStartedAt=job.firstStartedAt??job.startedAt??runStartedAt;
         job.lastRunStartedAt=runStartedAt;
+        if(job.currentTaskKey){job.currentTaskStartedAt=runStartedAt;}
         job.startedAt=job.firstStartedAt;
         job.runtimePersistenceVersion=1;
         delete job.error;
@@ -1416,10 +1503,33 @@ export function startStudioServer(){
         if(Date.now()-firstSeen<3000){return true;}
         const orphaned=active;
         orphanLockGrace.delete(orphaned.id);
+        if(prepareWorkerDropRecovery(
+            orphaned,
+            projectState(orphaned),
+            'Studio process restarted while this worker was active. Waiting for Phosphene to become safe, then resuming the same checkpoint automatically.'
+        )){
+            return true;
+        }
         orphaned.status='interrupted';
         orphaned.error='Worker process exited before updating this queue record. Resume from the saved checkpoint.';
         save(orphaned);
         return true;
+    }
+
+    function recoverDroppedWorkerFailure(rows:RequestJob[]){
+        const lock=studioLockStatus(studioLockPath(work));
+        if(lock.active){return false;}
+        const job=rows.find(item=>
+            item.status==='blocked'&&
+            isDroppedWorkerFailure(item.error)&&
+            (item.autoRecovery?.attempts??0)<3
+        );
+        if(!job){return false;}
+        return prepareWorkerDropRecovery(
+            job,
+            projectState(job),
+            'Recovered an unexpected worker exit. Studio will reattach or retry only after Phosphene reports the GPU is safe and idle.'
+        );
     }
 
     function recoverBlockedLockHandoff(rows:RequestJob[]){
@@ -1443,6 +1553,7 @@ export function startStudioServer(){
         if(await purgePendingDeletions()){return;}
         const queuedRows=jobs();
         if(interruptOrphanedWorker(queuedRows)){return;}
+        if(recoverDroppedWorkerFailure(queuedRows)){return;}
         if(recoverBlockedLockHandoff(queuedRows)){return;}
         const blocked=queuedRows.find(item=>item.status==='blocked'&&transientProviderBlockReason(item,projectState(item)));
         if(blocked){
@@ -1608,11 +1719,31 @@ export function startStudioServer(){
         return json(res,200,await purgeUnqueuedProject(folder));
     }
 
+    function reconcileResumeCheckpoint(job:RequestJob){
+        const state=projectState(job);
+        if(state&&!['paused','cancelled','blocked','interrupted'].includes(state.status)){
+            const active=activeProductionStep(state);
+            if(active?.row?.jobId||isRecoverableDirectImageStep(active?.key||state.current,active?.row??state.steps?.[state.current])){
+                clearTransientDirectStep(state);
+                state.status='interrupted';
+                state.autoRecoveries=[
+                    ...(state.autoRecoveries??[]),
+                    {at:new Date().toISOString(),reason:'Confirmed manual Resume after an interrupted worker/provider handoff.',attempt:state.autoRecoveries?.length?state.autoRecoveries.length+1:1}
+                ];
+                delete state.error;
+                delete state.waitingFor;
+                delete state.runtime;
+                atomic(projectStatePath(job)!,state);
+            }
+        }
+    }
+
     function handleResume(res:ServerResponse,input:any){
         if(typeof input.id!=='string'||!jobId(input.id)){throw new Error('Invalid job id');}
         const job=jobs().find(item=>item.id===input.id);
         if(!job||!['blocked','interrupted','paused','cancelled'].includes(job.status)){throw new Error('Only blocked/interrupted/paused/cancelled requests can resume');}
         if(input.confirmed!==true){throw new Error('Confirm queue and stale lock reconciliation first');}
+        reconcileResumeCheckpoint(job);
         if(job.project&&!job.planOnly){
             const compatibility=withExecution(job.execution??defaultExecution(),()=>checkpointResumeCompatibility(requestBlueprintPath(job),job.mock===true));
             if(!compatibility.compatible){throw new Error(compatibility.reason);}
@@ -1735,6 +1866,26 @@ export function startStudioServer(){
         serveRange(req,res,file,'video/mp4',{'cache-control':'no-store'});
     }
 
+    function handleRenderArtifact(req:IncomingMessage,res:ServerResponse,path:string){
+        const [, , ,folder,shot,artifact]=path.split('/');
+        if(!folder||!shot||!artifact||!projectId(folder)||!projectId(shot)){
+            return json(res,400,{error:'Invalid production preview request'});
+        }
+        const base=join(work,folder);
+        const blueprintPath=join(base,'blueprint.json');
+        const statePath=join(base,'state.json');
+        if(!existsSync(blueprintPath)||!existsSync(statePath)){
+            return json(res,404,{error:'Production preview not found'});
+        }
+        let result:ReturnType<typeof resolveProductionPreviewArtifact>;
+        try{
+            result=resolveProductionPreviewArtifact(work,folder,validate(read(blueprintPath)),read(statePath),shot,artifact);
+        }catch(error){
+            return json(res,404,{error:String(error).replace(/^Error:\s*/,'')});
+        }
+        serveRange(req,res,result.file,result.type,{'cache-control':'no-store'});
+    }
+
     function handleMedia(req:IncomingMessage,res:ServerResponse,path:string){
         const [, ,project,name]=path.split('/');
         const allowed=new Set(['film-supervisor.json','studio-plan.json','final.mp4','report.json','provenance.json','provenance-claim.json','timeline.json','timeline.edl','timeline.fcp.xml','timeline.csv','sequence-plan.json','audio-events.json','soundtrack-plan.json','visual-memory.json','en.srt','vi.srt','en.vtt','vi.vtt','bilingual.mp4','bilingual.ass']);
@@ -1780,13 +1931,14 @@ export function startStudioServer(){
         json(res,404,{error:'Film review not ready'});
     }
     function handleApiPrefixGet(req:IncomingMessage,res:ServerResponse,path:string){
-        const prefix=['/api/blueprint/','/api/plan/','/api/log/','/api/job-blueprint/','/api/shot-review/','/api/film-review/','/media/'].find(value=>path.startsWith(value));
+        const prefix=['/api/blueprint/','/api/plan/','/api/log/','/api/job-blueprint/','/api/shot-review/','/api/render-artifact/','/api/film-review/','/media/'].find(value=>path.startsWith(value));
         if(!prefix){return false;}
         if(prefix==='/api/blueprint/'){serveBlueprintGet(res,path);}
         if(prefix==='/api/plan/'){servePlanGet(res,path);}
         if(prefix==='/api/log/'){serveLogGet(res,path);}
         if(prefix==='/api/job-blueprint/'){serveJobBlueprintGet(res,path);}
         if(prefix==='/api/shot-review/'){handleShotReview(req,res,path);}
+        if(prefix==='/api/render-artifact/'){handleRenderArtifact(req,res,path);}
         if(prefix==='/api/film-review/'){serveFilmReviewGet(res,path);}
         if(prefix==='/media/'){handleMedia(req,res,path);}
         return true;

@@ -12,11 +12,20 @@ macOS/`system_profiler`, không lấy từ ENV ghi tay; máy hiện tại đư�
   trên mọi chiều và qua audio/motion/continuity/boundary.
 - ETA H3 lấy trực tiếp từ tier Phosphene; phần LTX/ảnh/âm thanh/QA/upscale chưa
   có ETA sẽ được ghi rõ, không cộng giả.
+- Trong tab Production, filmstrip theo shot hiển thị anchor, take raw/normalized
+  và preview đã QA ngay khi file hoàn tất. Take tạm luôn được gắn nhãn, không
+  nhầm với final master.
 - Không cho tạo job trùng Blueprint bất biến; nếu đã có checkpoint thì chỉ
   Resume/monitor job tương ứng.
-- H3 Full bf16, Turbo 1.3 khi Phosphene quảng bá capability.
+- H3 Full bf16; mặc định `auto`: cảnh ổn định có thể gom LTX native
+  One Shot/Multi-shot. Cảnh H3 khác lấy High Fast 3-step ở take 1; nếu fail
+  thì chuyển High Best/v1.3. Thoại, keyframe và continuous chain bắt đầu ở
+  Best.
 - LTX-2.5 Q8, FLUX 3 Q8 và Qwen3-TTS.
-- Một GPU job tại một thời điểm; ưu tiên chất lượng hơn tốc độ.
+- Một GPU job tại một thời điểm; tối ưu bằng giảm công việc/ngay model step, không
+  giảm canvas hay bỏ QA. `runtime-plan.json` giữ tổng task chính xác; retry được
+  đếm riêng là attempt. Lip/audio-envelope QA chạy rẻ trước Vision để hỏng thoại
+  không phí thêm một vòng VLM.
 - Studio không chạy song song nhiều Phosphene/Ollama model trên cùng một GPU
   unified-memory. Song song an toàn chỉ dành cho upload loopback, FFmpeg/CPU
   và prepare không dùng GPU; cảnh tương thích được gom native One Shot để giảm
@@ -48,12 +57,39 @@ pnpm install --frozen-lockfile
 pnpm start
 ```
 
+Mặc định Vision local dùng Qwen Instruct cho content và medium tie-break:
+
+```sh
+ollama pull qwen3-vl:4b-instruct
+```
+
 Nếu chưa có QA Python:
 
 ```sh
 python3 -m venv .venv-qa
-.venv-qa/bin/pip install opencv-python-headless numpy
+.venv-qa/bin/pip install -r requirements-qa.txt
 ```
+
+Để khóa đúng visual language của 9 video tham chiếu trên máy này, Studio dùng
+một style-only board tại `workspace/.studio-style-pack/`:
+
+```sh
+node scripts/build-style-reference-pack.ts \
+  --output ./workspace/.studio-style-pack --samples 1 \
+  /path/to/reference-1.mp4 /path/to/reference-2.mp4 \
+  /path/to/reference-3.mp4 /path/to/reference-4.mp4 \
+  /path/to/reference-5.mp4 /path/to/reference-6.mp4 \
+  /path/to/reference-7.mp4 /path/to/reference-8.mp4 \
+  /path/to/reference-9.mp4
+```
+
+Board chỉ điều khiển medium/material/lighting/shape grammar; không copy nhân vật,
+story, logo, watermark hay subtitle. Character canonical dùng FLUX 3 với một
+style sample riêng; location/prop/shot anchor dùng H3 Image low-memory. H3
+Restyle không bật mặc định vì benchmark không tăng chất lượng tương xứng với thêm
+khoảng 3.6 phút và 42 GB peak. Nếu `STUDIO_REQUIRE_STYLE_REFERENCES=1`,
+preflight sẽ chặn khi board bị thiếu hoặc checksum thay đổi. Style score tối
+thiểu mặc định là `0.92`.
 
 Merge các biến mới từ [`.env.example`](.env.example) vào `.env`. Phosphene,
 Ollama và model weights không được Studio tự tải hoặc tự đồng ý licence.
@@ -129,14 +165,18 @@ thay vì ép preset cũ trở lại.
 - H3 Full/Best: action, motion, physical acting, A/V, H3 Add Sound.
 - H3 Turbo 1.3: chỉ bật khi `/status.h3.v13.available` là `true`.
 - LTX-2.5 High Q8: dialogue, reaction, character-led shots.
-- FLUX 3 Standard Q8: portrait, location, prop và keyframe.
+- MiniMax-H3-Image 1 MP low-memory + H3 Restyle BF16: portrait, location, prop
+  và keyframe mặc định. FLUX 3 Q8 chỉ còn là fallback.
+- Qwen3-VL 4B Instruct + thinking tie-break: Vision QA style/content.
 - Qwen3-TTS: dialogue.
 - Pixel Spatial x2: chỉ dùng khi Phosphene quảng bá Upscale & Face Fix.
 - Phosphene fit-1080p: fallback nếu x2 chưa sẵn sàng.
 - ComfyUI/Wan: sidecar tùy chọn, không thay thế Phosphene audio/image stack.
 
-Các add-on không có API adapter được xác minh vẫn là manual tool:
-Restyle, Colorize, Ingredients, H3 References Pro và H3 Flex Turbo Pro.
+Restyle được chạy bằng runner pinned đã cài trong Phosphene do endpoint
+5.0.108 từ chối sai checkpoint BF16 dạng file. Các add-on chưa có adapter
+được xác minh khác vẫn là manual tool: Colorize, Ingredients, H3 References Pro
+và H3 Flex Turbo Pro.
 
 ## Tính năng v4.1
 

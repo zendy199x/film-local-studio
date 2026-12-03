@@ -13,6 +13,8 @@ import {referenceCapabilityIssues} from './reference-manifest.ts';
 import {nativeSequencePlan,optimizeNativeSequencePlan,sequencePolicy} from './sequence.ts';
 import {verifyOllamaModel} from './vision.ts';
 import {estimateProduction} from './production-estimate.ts';
+import {styleReferenceStatus} from './style-references.ts';
+import {localH3ImageConfig,localH3ImageEnabled,localH3RestyleConfig,localH3RestyleEnabled} from './h3-image-local.ts';
 
 export type Requirement={
     name:string;
@@ -56,7 +58,12 @@ function addHighEngineRequirements(rows:Requirement[],b:Blueprint,status:any){
     if(b.quality==='high'&&b.shots.some(shot=>shot.engine==='h3')){
         const h3=rows.find(row=>row.name==='Hailuo H3');
         if(h3?.state==='ready'){
-            h3.action='High / Best · H3 runtime ready. M1 Max profile selects Full (BF16) in Phosphene and Turbo 1.3 only when its runner capability is advertised; active precision is not verified by the status API. No downgrade is requested.';
+            const configured=process.env.STUDIO_H3_SPEED||'auto';
+            const fastReady=status?.h3?.tristep?.available===true;
+            const fastEligible=b.shots.some(shot=>shot.engine==='h3'&&!shot.dialogue&&!shot.endKeyframe&&shot.cinematic?.transition!=='continuous');
+            h3.action=(configured==='auto'&&fastReady&&fastEligible)
+                ? 'High adaptive: take 1 uses the installed 3-step Fast adapter; strict visual, motion, audio and boundary QA must pass before early exit. Any failed take escalates to High Best/v1.3. Dialogue and keyframes start on Best.'
+                : 'High Best · H3 runtime ready. Full BF16 and v1.3 are selected only when advertised; active precision is not verified by the status API. Quality is not downgraded.';
         }
     }
     if(b.quality==='high'&&b.shots.some(shot=>shot.engine==='ltx')){
@@ -73,16 +80,55 @@ function addVideoRequirements(rows:Requirement[],b:Blueprint,info:any,status:any
     addHighEngineRequirements(rows,b,status);
 }
 
+function h3ImageEngineRequirement(imageStatus:unknown):Requirement{
+ const engines=(imageStatus as {engines?:any[]}|undefined)?.engines;
+ const row=Array.isArray(engines)?engines.find((item:any)=>item?.engine==='h3image_draft_inline'):undefined;
+ if(!row){
+  return {name:'MiniMax-H3-Image',state:'unknown',category:'model',action:'Image Studio did not report h3image_draft_inline. Open Phosphene → Models → MiniMax-H3-Image and verify the installed pack.'};
+ }
+ if(row.cached!==true||row.partial===true||row.fits_mac===false||row.family_installed===false){
+  return {name:'MiniMax-H3-Image',state:'missing',category:'model',action:'Install or repair MiniMax-H3-Image. Its 4 MP Draft capability must be cached even though Studio can render 1 MP low-memory anchors.'};
+ }
+ const action=localH3ImageEnabled()
+  ? '1 MP streamed low-memory runner · measured ~4–6 min per canonical still on M1 Max, peak about 5–7 GB. The locked style is enforced separately by Vision.'
+  : 'Phosphene resident H3 Image route is available; enable STUDIO_H3_IMAGE_LOWMEM=1 for the safe 1 MP streamed route on busy 64 GB Macs.';
+ return {name:'MiniMax-H3-Image',state:'ready',category:'model',action};
+}
+
+function localImageRequirement(name:string,probe:()=>void,readyAction:string):Requirement{
+ try{
+  probe();
+  return {name,state:'ready',category:'runtime',action:readyAction};
+ }catch(error){
+  return {name,state:'missing',category:'runtime',action:String(error)};
+ }
+}
+
+function addH3ImageRequirements(rows:Requirement[],info:any,imageStatus:unknown){
+ rows.push(h3ImageEngineRequirement(imageStatus));
+ if(localH3ImageEnabled()){
+  rows.push(localImageRequirement('H3 Image low-memory runner',()=>localH3ImageConfig(info),'Installed 1 MP streamed runner and model paths are ready.'));
+ }
+ if(localH3RestyleEnabled()){
+  rows.push(localImageRequirement('H3 Restyle canonical pass',()=>localH3RestyleConfig(info),'Pinned BF16 Restyle · measured about 3.7 min and 41.9 GB peak per canonical still. Runs only while Phosphene is idle.'));
+ }
+}
+
 function addImageRequirements(rows:Requirement[],b:Blueprint,info:any,imageStatus:unknown){
-    if(b.imageEngine==='flux3'){
-        rows.push(fluxRequirement(imageStatus));
-    }else{
-        const label=b.imageEngine==='h3image'?'MiniMax-H3-Image':'Image engine';
-        rows.push(engineRequirement(info,{},label,[b.imageEngine],uiRequirement(label)));
-    }
-    if(b.imageEngine!=='flux3'&&info?.engines?.image?.available===false){
-        rows.push({name:'Image runtime',state:'missing',action:uiRequirement(b.imageEngine==='h3image'?'MiniMax-H3-Image':'FLUX 3 [klein]')});
-    }
+ if(b.imageEngine==='flux3'){
+  rows.push(fluxRequirement(imageStatus));
+ }else if(b.imageEngine==='h3image'){
+  addH3ImageRequirements(rows,info,imageStatus);
+  if(process.env.STUDIO_CHARACTER_IMAGE_ENGINE?.trim()!=='h3image'){
+   rows.push(fluxRequirement(imageStatus));
+  }
+ }else{
+  rows.push(engineRequirement(info,{},'Image engine',[b.imageEngine],uiRequirement('Image engine')));
+ }
+ if(b.imageEngine!=='flux3'&&info?.engines?.image?.available===false){
+  const label=b.imageEngine==='h3image'?'MiniMax-H3-Image':'FLUX 3 [klein]';
+  rows.push({name:'Image runtime',state:'missing',action:uiRequirement(label)});
+ }
 }
 
 function addAudioRequirements(rows:Requirement[],b:Blueprint,info:any,status:any){
@@ -146,9 +192,11 @@ async function ollamaRequirements(rows:Requirement[],b:Blueprint){
     if(provider()==='phosphene'||b.review?.mode!=='vision'){return;}
     try{
         await verifyOllamaModel();
-        rows.push({name:'Ollama Vision QA',state:'ready',action:''});
+        const tie=process.env.STUDIO_VISION_STYLE_TIEBREAK?.trim();
+        if(tie&&tie!==(process.env.STUDIO_VISION_MODEL||'qwen3-vl:4b-instruct')){await verifyOllamaModel(tie);}
+        rows.push({name:'Ollama Vision QA',state:'ready',action:tie?'Instruct content QA + bounded two-pass medium tie-break are local and ready.':''});
     }catch(error){
-        rows.push({name:'Ollama Vision QA',state:'missing',action:'Start Ollama, then ollama pull '+(process.env.STUDIO_VISION_MODEL||'qwen2.5vl:7b')+' — '+String(error)});
+        rows.push({name:'Ollama Vision QA',state:'missing',action:'Start Ollama, then ollama pull '+(process.env.STUDIO_VISION_MODEL||'qwen3-vl:4b-instruct')+' and the configured style tie-break model — '+String(error)});
     }
 }
 
@@ -168,6 +216,19 @@ function motionQaRequirement(rows:Requirement[]){
     }
 }
 
+function lipSyncQaRequirement(rows:Requirement[],b:Blueprint){
+ if(process.env.STUDIO_LIPSYNC_QA!=='1'||!b.shots.some(shot=>shot.dialogue)){return;}
+ const python=process.env.STUDIO_RESEARCH_PYTHON||'python3';
+ const probe=spawnSync(python,['-c','import cv2,numpy; assert hasattr(cv2,"CascadeClassifier")'],{stdio:'ignore'});
+ rows.push({
+  name:'Lip-sync envelope QA',
+  state:!probe.error&&probe.status===0?'ready':'missing',
+  action:!probe.error&&probe.status===0
+   ?'Cheap OpenCV/audio-envelope screen runs before Vision QA. Scores below 0.20 force a fresh seed; 0.20–0.25 remains advisory. This is not phoneme-level sync.'
+   : 'Install requirements-qa.txt in the STUDIO_RESEARCH_PYTHON environment. OpenCV 5 removed the CascadeClassifier API used by the conservative lip envelope proxy.'
+ });
+}
+
 function adapterQaRequirements(rows:Requirement[],b:Blueprint){
     if(process.env.STUDIO_CONTROL_ADAPTER){
         rows.push({name:'Control reference adapter',state:existsSync(process.env.STUDIO_CONTROL_ADAPTER)?'ready':'missing',action:'Trusted executable must implement --image --control --role --output --seconds --prompt --width --height --fps and optional --audio.'});
@@ -180,18 +241,40 @@ function adapterQaRequirements(rows:Requirement[],b:Blueprint){
 function localQaRequirements(rows:Requirement[],b:Blueprint){
     speechQaRequirement(rows,b);
     motionQaRequirement(rows);
+    lipSyncQaRequirement(rows,b);
     adapterQaRequirements(rows,b);
+}
+
+function styleReferenceRequirement(rows:Requirement[]){
+ const status=styleReferenceStatus();
+ if(!status.required&&!status.ready){return;}
+ rows.push({
+  name:'Locked reference style board',
+  state:status.ready?'ready':'missing',
+  category:'qa',
+  action:status.ready
+   ?`Ready: ${status.sourceCount} local reference films are represented as a checksum-locked style board plus separate generation samples. Vision enforces that visual family without copying source identities, titles or watermarks; expensive H3 Restyle is opt-in.`
+   :status.error+' Run the style-pack builder with the approved nine local videos, then restart Studio.'
+ });
+}
+
+function nativeSequenceAction(training:boolean,fastCount:number){
+ if(training){return 'Character training is active, so native grouping is disabled to preserve the trained LoRA on every rendered shot.';}
+ if(fastCount){
+  const noun=fastCount===1?'group':'groups';
+  return `${fastCount} stable H3 ${noun} routed to LTX native One Shot/Multi-shot for speed. Every split shot still receives strict QA and falls back to H3 on failure.`;
+ }
+ return 'Capability-advertised native groups will be split and gated as per-shot candidates.';
 }
 
 async function nativeSequenceRequirement(rows:Requirement[],b:Blueprint,ph:Phosphene){
     const candidates=nativeSequencePlan(b);
-    const oneShotGroups=candidates.filter(group=>group.kind==='oneshot');
-    if(!oneShotGroups.length){return;}
+    if(!candidates.length){return;}
     try{
         const options=await oneShotOptions(ph);
-        const optimized=(trainingEnabled()?candidates:optimizeNativeSequencePlan(b,candidates,options,sequencePolicy(b)))
-            .filter(group=>group.kind==='oneshot');
-        optimized.forEach(group=>oneShotPayload(oneShotRequestFromPlan(b,group),options));
+        const optimized=(trainingEnabled()?[]:optimizeNativeSequencePlan(b,candidates,options,sequencePolicy(b)))
+            .filter(group=>group.kind==='oneshot'||group.kind==='ltx-multishot');
+        optimized.filter(group=>group.kind==='oneshot').forEach(group=>oneShotPayload(oneShotRequestFromPlan(b,group),options));
         const fastGroups=optimized.filter(group=>'requestedEngine' in group&&group.requestedEngine&&group.requestedEngine!==group.engine);
         const fast=new Set(fastGroups.flatMap(group=>group.shots));
         const remainingH3=b.shots.filter(shot=>shot.engine==='h3'&&!fast.has(shot.id));
@@ -203,12 +286,10 @@ async function nativeSequenceRequirement(rows:Requirement[],b:Blueprint,ph:Phosp
             }
         }
         const fastCount=fastGroups.length;
-        rows.push({name:'Phosphene One Shot',state:'ready',action:fastCount
-            ?`${fastCount} stable group routed from H3 to LTX One Shot for speed. Every split shot still receives strict QA and falls back to H3 on failure.`
-            :'Capability-advertised native groups will be split and gated as per-shot candidates.'});
+        rows.push({name:'Phosphene One Shot / Multi-shot',state:'ready',action:nativeSequenceAction(trainingEnabled(),fastCount)});
     }catch(error){
         const required=sequencePolicy(b)==='native';
-        rows.push({name:'Phosphene One Shot',state:required?'missing':'ready',action:required?String(error):'One Shot is not advertised; auto mode will use the approved-frame/per-shot fallback. '+String(error)});
+        rows.push({name:'Phosphene One Shot / Multi-shot',state:required?'missing':'ready',action:required?String(error):'One Shot is not advertised; auto mode will use the approved-frame/per-shot fallback. '+String(error)});
     }
 }
 
@@ -258,13 +339,14 @@ export async function inspectRequirements(b:Blueprint,ph:Phosphene,checkIdle=fal
     const info=await ph.refreshInfo();
     const status=liveStatus??await ph.status();
     let imageStatus:unknown;
-    if(b.imageEngine==='flux3'){
+    if(b.imageEngine==='flux3'||b.imageEngine==='h3image'){
         imageStatus=await ph.request('/image/engine_status',undefined,10000).catch(()=>undefined);
     }
     const rows=modelRequirements(b,info,status,imageStatus).filter(row=>checkIdle||row.name!=='Phosphene runtime / queue');
     productionPolicyRequirements(rows,b);
     await ollamaRequirements(rows,b);
     localQaRequirements(rows,b);
+    styleReferenceRequirement(rows);
     await nativeSequenceRequirement(rows,b,ph);
     await comfyRequirement(rows,b);
     optionalPathRequirements(rows,b);

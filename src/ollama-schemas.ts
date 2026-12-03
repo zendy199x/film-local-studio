@@ -3,13 +3,69 @@ export const visionJudgmentSchema = {
     additionalProperties:false,
     required:['pass','identity','style','composition','continuity','defects','repair'],
     properties:{
-        pass:{type:'boolean'},
+        pass:{type:'boolean',description:'True only if every candidate can be accepted. A true pass REQUIRES an empty defects array and empty repair string.'},
         identity:{type:'number',minimum:0,maximum:1},
         style:{type:'number',minimum:0,maximum:1},
         composition:{type:'number',minimum:0,maximum:1},
         continuity:{type:'number',minimum:0,maximum:1},
-        defects:{type:'array',items:{type:'string'},maxItems:20},
-        repair:{type:'string'}
+        defects:{type:'array',description:'Only blocking candidate defects. Must be [] when pass is true. Never include praise, summaries, observations of correct details or non-blocking notes.',items:{type:'string',maxLength:160},maxItems:12},
+        repair:{type:'string',maxLength:480,description:'One concise corrective instruction for the next take. Must be an empty string when pass is true.'}
+    }
+} as const;
+
+export const styleJudgmentSchema = {
+    type:'object',
+    additionalProperties:false,
+    required:['style','medium','defects','repair'],
+    properties:{
+        style:{type:'number',minimum:0,maximum:1},
+        medium:{type:'string',maxLength:40},
+        defects:{type:'array',items:{type:'string',maxLength:120},maxItems:4},
+        repair:{type:'string',maxLength:240}
+    }
+} as const;
+
+export const styleScoreSchema = {
+    type:'object',
+    additionalProperties:false,
+    required:['style'],
+    properties:{style:{type:'number',minimum:0,maximum:1}}
+} as const;
+
+export const styleThinkingParseSchema = {
+    type:'object',
+    additionalProperties:false,
+    required:['found','style'],
+    properties:{
+        found:{type:'boolean'},
+        style:{type:'number',minimum:0,maximum:1}
+    }
+} as const;
+
+export const assetAuditSchema = {
+    type:'object',
+    additionalProperties:false,
+    required:['personCount','subjectCount','collage','repeatedSubjects','text','wrongSubject','defects','repair'],
+    properties:{
+        personCount:{type:'integer',minimum:0},
+        subjectCount:{type:'integer',minimum:0},
+        collage:{type:'boolean'},
+        repeatedSubjects:{type:'boolean'},
+        text:{type:'boolean',description:'True for any visible printed, handwritten or letter-like marks on the candidate, even when too small or blurred to read.'},
+        wrongSubject:{type:'boolean'},
+        defects:{type:'array',items:{type:'string',maxLength:120},maxItems:6},
+        repair:{type:'string',maxLength:240}
+    }
+} as const;
+
+export const mediumRiskSchema = {
+    type:'object',
+    additionalProperties:false,
+    required:['photoreal','toy','collage'],
+    properties:{
+        photoreal:{type:'boolean'},
+        toy:{type:'boolean'},
+        collage:{type:'boolean'}
     }
 } as const;
 

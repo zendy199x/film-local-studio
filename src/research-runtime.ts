@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import * as media from './media.ts';
 const script=fileURLToPath(new URL('../scripts/research-qa.py',import.meta.url));
-export function researchPolicy(){return Object.fromEntries(['STUDIO_MOTION_QA','STUDIO_STRICT_MOTION_QA','STUDIO_DINO_MODEL','STUDIO_RESEARCH_PYTHON','STUDIO_MMAUDIO_BIN','STUDIO_SEEDVR2_BIN','STUDIO_ADAPTIVE_ROUTING','STUDIO_MMAUDIO_ROOT','STUDIO_MMAUDIO_PYTHON','STUDIO_SEEDVR2_ROOT','STUDIO_SEEDVR2_PYTHON','STUDIO_SEEDVR2_MODEL_DIR','STUDIO_SEEDVR2_DIT_MODEL','STUDIO_SEEDVR2_RESOLUTION'].map(k=>[k,process.env[k]||'']));}
+export function researchPolicy(){return Object.fromEntries(['STUDIO_MOTION_QA','STUDIO_STRICT_MOTION_QA','STUDIO_LIPSYNC_QA','STUDIO_LIPSYNC_MIN_CORRELATION','STUDIO_DINO_MODEL','STUDIO_RESEARCH_PYTHON','STUDIO_MMAUDIO_BIN','STUDIO_SEEDVR2_BIN','STUDIO_ADAPTIVE_ROUTING','STUDIO_MMAUDIO_ROOT','STUDIO_MMAUDIO_PYTHON','STUDIO_SEEDVR2_ROOT','STUDIO_SEEDVR2_PYTHON','STUDIO_SEEDVR2_MODEL_DIR','STUDIO_SEEDVR2_DIT_MODEL','STUDIO_SEEDVR2_RESOLUTION'].map(k=>[k,process.env[k]||'']));}
 function execute(bin:string,args:string[]){const r=spawnSync(bin,args,{encoding:'utf8',timeout:3600000,maxBuffer:4*1024*1024,env:{...process.env,HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1',HF_DATASETS_OFFLINE:'1'}});if(r.error||r.status!==0){throw new Error('Local research tool failed: '+String(r.error||r.stderr).slice(-1800));}}
 export function motionDiagnostics(video:string,prefix:string){
  if(process.env.STUDIO_MOTION_QA!=='1'){return null;}
@@ -13,6 +13,19 @@ export function motionDiagnostics(video:string,prefix:string){
  const report=JSON.parse(readFileSync(output,'utf8'));
  if(typeof report.pass!=='boolean'||!Array.isArray(report.blockingSpikes)){
   throw new TypeError('Invalid motion QA report: '+output);
+ }
+ return report;
+}
+export function lipSyncDiagnostics(video:string,prefix:string){
+ if(process.env.STUDIO_LIPSYNC_QA!=='1'){return null;}
+ const output=prefix+'-lipsync.json';
+ execute(process.env.STUDIO_RESEARCH_PYTHON||'python3',[script,'lipsync','--video',video,'--output',output]);
+ const report=JSON.parse(readFileSync(output,'utf8'));
+ if(report.pass!==null&&typeof report.pass!=='boolean'){
+  throw new TypeError('Invalid lip-sync QA report: '+output);
+ }
+ if(report.blocking!==true&&report.blocking!==false){
+  throw new TypeError('Invalid lip-sync blocking flag: '+output);
  }
  return report;
 }

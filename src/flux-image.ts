@@ -2,6 +2,11 @@ import type { Requirement } from "./preflight.ts";
 export const FLUX_PRESET = "flux3_distilled_q8";
 export const imagePreset = (engine: string) =>
   engine === "flux3" ? FLUX_PRESET : engine;
+export function imageReferenceLimit(engine:string){
+ if(engine==='flux3'){return 10;}
+ if(engine==='h3image'){return 6;}
+ return 8;
+}
 // Exact Image Studio preset, not the generic video-engine registry.
 export function fluxRequirement(payload: unknown): Requirement {
   const name = "FLUX 3 [klein]";

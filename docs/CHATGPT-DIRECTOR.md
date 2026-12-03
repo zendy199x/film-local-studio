@@ -52,10 +52,18 @@ never copy its story, project ID, characters, dialogue or timing.
   60, 90 or 120 seconds. Keep every shot and its 5-second beats in the ledger;
   Studio renders the group as one provider task and splits it for QA. Never
   merge distinct geography or cast solely to make a group.
+- For 2–4 stable non-dialogue H3 shots totalling 3, 5 or 10 seconds, preserve
+  compatible cast, wardrobe and location because Studio may route the group to
+  LTX native Multi-shot. Do not use dialogue, end keyframes, continuous
+  transitions or complex fast motion merely to make a group.
 - Use `review.mode=vision`, `review.attempts` equal to the selected `takeCount`,
   `review.threshold=0.82` and `review.speech=false` for High Hybrid.
-- Do not set `h3Speed` unless explicitly required. If set, use `best` for
-  dialogue or endpoint-critical shots.
+- Set root `audioProfile` to exactly `balanced` for new generation. The only
+  valid Studio values are `action`, `drama`, `balanced`; never invent
+  `cinematic`, `immersive`, `film`, `surround` or another creative adjective.
+- Omit `h3Speed` for the adaptive runtime policy. If explicitly set, use `best`
+  for dialogue or endpoint-critical shots; do not lock a High shot to a draft
+  sampler.
 - Omit `cues`, `references`, `referenceIds` and all file paths for browser
   import unless the operator actually supplied those assets. Never invent
   reference assets or source metadata.
@@ -73,6 +81,8 @@ never copy its story, project ID, characters, dialogue or timing.
   meaning, even when subtitles are off.
 - `style` is one exact lowercase value: `natural`, `warm`, `excited`, `deadpan`,
   `dramatic`, `whisper`, `sad`, `angry`.
+- Match `style` to `direction.emotion`; leave a readable facial reaction or
+  quiet breath around the line instead of producing a flat neutral reading.
 - `lead` is a JSON number from `0` through `shot.seconds - 0.5`. Keep the English
   line within 3.5 words per remaining second, preferably 2–2.5.
 - Omit dialogue for a silent shot. Set speaking shots to `soundMode:"native"`;
@@ -82,7 +92,11 @@ never copy its story, project ID, characters, dialogue or timing.
 ## Continuity
 
 - Include `continuity` and `direction` on every shot.
-- Give every character one unique ID, voice and canonical description. Give
+- Give every character one unique ID, voice and canonical description. Every
+  character object must contain exactly `id`, `description`, and `voice`, even
+  if the character is silent or an animal. Voice IDs are limited to `ryan`,
+  `aiden`, `serena`, `vivian`, `uncle_fu`, `dylan`, `eric`, `ono_anna`,
+  `sohee`. Do not emit a character without `voice`. Give
   every location one stable ID and fixed spatial description.
 - `wardrobeIds`, `propBefore` and `propAfter` must always be objects, even when
   empty.

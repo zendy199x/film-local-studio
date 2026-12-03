@@ -3,6 +3,7 @@ import {estimateRemainingProduction,formatDuration} from './production-estimate.
 import {nativeSequencePlan} from './sequence.ts';
 import {usedWardrobes} from './studio-supervisor.ts';
 import {supplementalViewsForCharacter} from './visual-memory.ts';
+import {runtimePlanSummary} from './runtime-plan.ts';
 
 const liveSteps=new Set(['submitting','uploading','queued','running','reviewing','processing']);
 
@@ -214,7 +215,7 @@ function taskPhase(key:string,row:any){
  return null;
 }
 
-function taskPhaseProgress(phase:string,blueprint:Blueprint|undefined,state:any,providerPct:number|null){
+function estimatedTaskPhaseProgress(phase:string,blueprint:Blueprint|undefined,state:any,providerPct:number|null){
  const planned=blueprint?plannedTaskTotals(blueprint,state):null;
  if(!planned){return null;}
  const active=activeProductionStep(state);
@@ -235,6 +236,11 @@ function taskPhaseProgress(phase:string,blueprint:Blueprint|undefined,state:any,
  const total=Math.max(target,completed+(activeIndex>0?1:0));
  const fraction=total>0?Math.max(0,Math.min(1,(completed+activeIndex)/total)):1;
  return {completed,active:activeIndex>0,activeFraction:activeIndex,total,fraction};
+}
+
+function taskPhaseProgress(phase:string,blueprint:Blueprint|undefined,state:any,providerPct:number|null){
+ const exact=runtimePlanSummary(state?.runtimePlan,phase,providerPct===null?0:providerPct/100);
+ return exact??estimatedTaskPhaseProgress(phase,blueprint,state,providerPct);
 }
 
 function fallbackCheckpointFraction(phase:string,state:any,blueprint:Blueprint|undefined,providerFraction:number){
@@ -278,6 +284,18 @@ function progressLabel(state:any,provider:any,current:ActiveProductionStep|null)
  return provider?.phase||String(current?.row?.status||state?.status||'Đang chờ');
 }
 
+function activeModelLane(active:ActiveProductionStep|null){
+ if(!active){return null;}
+ const requested=String(active.row?.directImageRequest?.engine||'');
+ const engine=requested||String(active.row?.engine||'');
+ if(engine.startsWith('flux3')){return 'FLUX 3 Q8';}
+ if(engine==='h3-image-lowmem'||engine.startsWith('h3image')){return 'MiniMax-H3-Image low-memory';}
+ if(engine==='h3-image-restyle'||engine.startsWith('h3restyle')){return 'H3 Restyle adaptive';}
+ if(engine==='p-h3-image'||engine.startsWith('ph3image')){return 'P-H3 Image';}
+ if(engine==='ming-image'||engine.startsWith('ming')){return 'Ming Image';}
+ return engine||null;
+}
+
 export function jobRuntime(
  blueprint:Blueprint|undefined,
  state:any,
@@ -300,9 +318,12 @@ export function jobRuntime(
    total:task?.total??0
   };
  });
- const completedTasks=taskProgress.reduce((sum,item)=>sum+(item.completed??0),0);
- const totalTasks=taskProgress.reduce((sum,item)=>sum+(item.total??0),0);
- const activeTask=taskProgress.find(item=>item.active);
+ const exact=runtimePlanSummary(state?.runtimePlan);
+ const completedTasks=exact?.completed??taskProgress.reduce((sum,item)=>sum+(item.completed??0),0);
+ const totalTasks=exact?.total??taskProgress.reduce((sum,item)=>sum+(item.total??0),0);
+ const activeTask=exact
+  ?{active:exact.active}
+  :taskProgress.find(item=>item.active);
  const currentIsVideo=Boolean(current?.key&&/^(?:video-|extend-|native-sequence-)/.test(current.key));
  const showPipelineEstimate=phase==='shots'&&currentIsVideo;
  const totalSeconds=showPipelineEstimate&&estimate?Math.max(60,Math.round(estimate.h3VideoMinutes*60)):null;
@@ -317,13 +338,15 @@ export function jobRuntime(
  return {
   phase,
   currentStep:current?.key??state?.current??null,
+  modelLane:activeModelLane(current),
   progress:{pct:progress,label:progressLabel(state,provider,current),source:provider?.pct==null?'realtime-task':'provider',taskPct:provider?.pct??null,live:Boolean(provider)},
   tasks:{
    completed:completedTasks,
    total:totalTasks,
    currentIndex:activeTask?.active?completedTasks+1:completedTasks,
    currentStep:current?.key??null,
-   estimated:true
+   estimated:!exact,
+   attempts:exact?.attempts??undefined
   },
   eta:{
    taskSeconds:provider?.remainingSeconds??null,

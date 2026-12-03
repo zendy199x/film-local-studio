@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
-import { Phosphene, ApiError } from '../src/phosphene.ts';
+import { Phosphene, ApiError, findDirectImageResult } from '../src/phosphene.ts';
 test('loopback discovery, form encoding, polling, licence refusal', async () => {
     let body = '';
     const server = createServer(async (req, res) => { res.setHeader('content-type', 'application/json'); if (req.url === '/agents/info') {
@@ -64,4 +64,27 @@ test('waitForIdle observes an external Phosphene job and returns when GPU is idl
         server.closeAllConnections();
         await new Promise<void>(resolve=>server.close(()=>resolve()));
     }
+});
+
+test('direct image recovery matches only the exact completed request',()=>{
+    const request={
+        prompt:'same locked prompt',
+        seed:71,
+        engine:'flux3_distilled_q8',
+        aspect:'1:1',
+        refs:['/upload/style.jpg','/upload/identity.jpg'],
+        submittedAt:Date.parse('2026-12-04T01:00:00Z')
+    };
+    const recent={
+        png_path:'/library/exact.png',
+        prompt:request.prompt,
+        seed:request.seed,
+        engine:'flux3',
+        refs:[...request.refs].reverse(),
+        generated_at:request.submittedAt/1000+5
+    };
+    assert.equal(findDirectImageResult([recent],request)?.png_path,'/library/exact.png');
+    assert.equal(findDirectImageResult([{...recent,generated_at:request.submittedAt/1000-10}],request),null);
+    assert.equal(findDirectImageResult([{...recent,prompt:'different'}],request),null);
+    assert.equal(findDirectImageResult([{...recent,refs:['/upload/style.jpg']}],request),null);
 });

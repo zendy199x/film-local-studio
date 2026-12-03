@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {existsSync,openSync,readSync,closeSync,statSync} from 'node:fs';
 import {resolve,relative,isAbsolute,join} from 'node:path';
 import {assertMediaStructure,ff,verify,probe} from './media.ts';
+import {styleReferencePolicy} from './style-references.ts';
 
 export const aiDisclosure='AI-generated and AI-assisted media. Created locally with Firm Local Studio; human review and intended-use checks remain required.';
 
@@ -39,6 +40,8 @@ export function licenceLedger(b:Blueprint){
     const rows=[];
     if(b.shots.some(s=>s.engine==='ltx')){rows.push({component:'LTX-2.x',role:'video',status:'installed through Phosphene; operator responsibility',notes:'Studio verifies runtime readiness only. Review the current Phosphene/model terms before commercial distribution; Studio does not collect revenue declarations.'});}
     if(b.shots.some(s=>s.engine==='h3')){rows.push({component:'MiniMax H3',role:'video/audio',status:'installed through Phosphene; operator responsibility',notes:'Phosphene reports a MiniMax H3 Community License. Studio does not collect or infer the operator region.'});}
+    if(b.imageEngine==='h3image'){rows.push({component:'MiniMax-H3-Image',role:'canonical stills',status:'installed through Phosphene; operator responsibility',notes:'The local 1 MP streamed edit is a MiniMax-H3-Image Community License derivative input to the production pipeline.'});}
+    if(b.imageEngine==='h3image'&&process.env.STUDIO_H3_RESTYLE==='1'){rows.push({component:'H3 Restyle adapter',role:'style transformation',status:'Apache-2.0 adapter on MiniMax H3',notes:'The pinned LoRA remains subject to the underlying MiniMax H3 Community License and is recorded even though no visible watermark is added.'});}
     if(b.music.mode==='yue2'){rows.push({component:'YuE2',role:'music',status:'enabled',notes:'Generated locally. Studio records the selected model and leaves source-model distribution terms as operator responsibility.'});}
     if(b.music.mode==='file'){rows.push({component:'Local music',role:'music',status:'operator-provided',notes:'Studio records the selected local source without turning music metadata into a render blocker.',rights:b.music.rights??null});}
     if(b.shots.some(s=>s.engine==='ltx')&&process.env.STUDIO_AUTO_LORA==='1'){rows.push({component:'LTX character LoRA',role:'identity',status:'derivative work',notes:'The LoRA is a derivative; distribution and commercial-entity terms require review.',consentRequired:true});}
@@ -82,8 +85,9 @@ export function buildProvenanceManifest(b:Blueprint,files:{path:string;label:str
         shots:context.timeline.map((x:any)=>({id:x.id,start:x.start,end:x.end,engine:x.engine,take:x.approvedTake,nativeGeneration:x.nativeVideo??null,renderedSource:x.renderedVideo??null,finish:x.finish??null,rawFile:relative(context.projectDir,x.raw),pictureFile:relative(context.projectDir,x.picture),dialogue:!!x.dialogue,sceneSound:x.soundMode,continuity:x.direction??null})),
         references,
         licences:licenceLedger(b),
+        referenceStyle:styleReferencePolicy(),
         compliance:{aiDisclosureAccepted:true},
-        transformations:{interpolation:process.env.STUDIO_INTERPOLATION||'repeat',phospheneFinish:process.env.STUDIO_PHOSPHENE_FINISH||'auto',aiUpscale:process.env.STUDIO_AUTO_AI_UPSCALE==='1'||b.upscaleMethod==='ai'||b.upscaleMethod==='auto'||(process.env.STUDIO_PHOSPHENE_FINISH??'auto')!=='off',seedvr2:!!process.env.STUDIO_SEEDVR2_BIN,outputIsNative:false},
+        transformations:{interpolation:process.env.STUDIO_INTERPOLATION||'optical',imageEngine:b.imageEngine,h3ImageLowMemory:process.env.STUDIO_H3_IMAGE_LOWMEM==='1',h3Restyle:process.env.STUDIO_H3_RESTYLE==='1',phospheneFinish:process.env.STUDIO_PHOSPHENE_FINISH||'auto',aiUpscale:process.env.STUDIO_AUTO_AI_UPSCALE==='1'||b.upscaleMethod==='ai'||b.upscaleMethod==='auto'||(process.env.STUDIO_PHOSPHENE_FINISH??'auto')!=='off',seedvr2:!!process.env.STUDIO_SEEDVR2_BIN,outputIsNative:false},
         embeddedSigning:{signed:context.signed,adapter:process.env.STUDIO_PROVENANCE_SIGNER?'configured':'not configured',note:context.signerNote},
         checkpoints:{fingerprint:context.state.fingerprint,steps:Object.keys(context.state.steps).sort((a,b)=>a.localeCompare(b))},
         caveat:'This sidecar records Studio inputs and outputs. It is not independent proof of source authenticity, human authorship, identity consent or artistic correctness.'

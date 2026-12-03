@@ -1,5 +1,5 @@
 import {videoEncoding} from './output.ts';
-import {motionMethod,interpolateRife} from './advanced.ts';
+import {motionMethod,interpolateRife,type MotionMethod} from './advanced.ts';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync, existsSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
@@ -37,7 +37,7 @@ export function padVoice(src: string, dest: string, sec: number, lead: number) {
     {throw new Error(`Dialogue ${d.toFixed(2)}s + lead ${lead}s exceeds shot ${sec}s. Shorten line or extend shot.`);} ff(['-i', src, '-af', `aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(lead * 1000)}:all=1,apad,atrim=duration=${sec}`, '-c:a', 'pcm_s16le', dest]); return d; }
 export function audioTrack(src: string, dest: string, sec: number, gain = 1, fade = .045) { if (!has(src, 'audio'))
     {return silence(dest, sec);} ff(['-i', src, '-vn', '-af', `aresample=48000,aformat=channel_layouts=stereo,volume=${gain},apad,atrim=duration=${sec},afade=t=in:d=${fade},afade=t=out:st=${Math.max(0, sec - fade)}:d=${fade}`, '-c:a', 'pcm_s16le', dest]); return dest; }
-export function normalVideo(src: string, dest: string, b: Blueprint, s: Shot) { verify(src, 'video', s.seconds); const method=motionMethod();if(method==='rife'){interpolateRife(src,dest,b,s);return;} const rate=method==='optical'?`tpad=stop_mode=clone:stop_duration=0.2,minterpolate=fps=${b.fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir`:`fps=${b.fps}`; ff(['-i', src, '-an', '-vf', `scale=${b.width}:${b.height}:flags=lanczos:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${b.width}:${b.height}:(ow-iw)/2:(oh-ih)/2,setsar=1,${rate},format=yuv420p`, '-frames:v', String(Math.round(s.seconds * b.fps)), ...videoEncoding(b.quality), '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', dest]); verify(dest, 'video', s.seconds); }
+export function normalVideo(src: string, dest: string, b: Blueprint, s: Shot, methodOverride?:MotionMethod) { verify(src, 'video', s.seconds); const method=methodOverride??motionMethod();if(method==='rife'){interpolateRife(src,dest,b,s);return;} const rate=method==='optical'?`tpad=stop_mode=clone:stop_duration=0.2,minterpolate=fps=${b.fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1`:`fps=${b.fps}`; ff(['-i', src, '-an', '-vf', `scale=${b.width}:${b.height}:flags=lanczos:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=${b.width}:${b.height}:(ow-iw)/2:(oh-ih)/2,setsar=1,${rate},format=yuv420p`, '-frames:v', String(Math.round(s.seconds * b.fps)), ...videoEncoding(b.quality), '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', dest]); verify(dest, 'video', s.seconds); }
 export function concat(paths: string[], dest: string) {
  const list=dest+'.concat.txt';
  const entries=paths.map(path=>"file '"+resolve(path).replaceAll("'",String.raw`'\''`)+"'");

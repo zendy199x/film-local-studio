@@ -1,6 +1,6 @@
 # Firm Local Studio: Codex Handoff
 
-Last verified: 2026-12-03
+Last verified: 2026-12-04
 
 This document is the implementation handoff for continuing work on
 `local-film-studio`. Read this file before changing runtime, queue, Blueprint,
@@ -40,24 +40,129 @@ The installed Phosphene 5.0.x status reports these High H3 estimates:
 - 5 seconds: 101.05 minutes per take;
 - 10 seconds: 202.10 minutes per take.
 
-H3 v1.3 Turbo is installed and requested for compatible Best/High mode. It
-does not justify skipping quality QA.
+The installed runner also advertises:
+
+- TaoMate H3 High Fast / 3-step: available;
+- live High 3/5/10-second Fast ETA: 13.52/25.20/50.90 minutes in status, with
+  27 minutes observed for the 5-second I2V tier's local estimate;
+- LightX2V v1.3 Best: available, 43.50 minutes for the 5-second High tier in the
+  live status table;
+- Pika H3 Flex: available.
+
+Studio now defaults `STUDIO_H3_SPEED=auto`. At attempt 1, eligible
+non-dialogue/non-keyframe High H3 shots use the 3-step Fast adapter at the same
+1024x576 canvas. A failed take escalates to High Best/v1.3. Accepted Fast output
+still has to pass picture, audio, optical-flow, temporal, Vision, lip/audio
+envelope and boundary gates before it can stop the take cascade.
 
 Phosphene One Shot advertises 30, 45, 60, 90 and 120 seconds. LTX One Shot
 reports 12.38 minutes per 10-second High part in the current installation.
 H3 One Shot does not publish a trustworthy duration ETA, so never synthesize
 one. Read the live provider task ETA while it runs.
 
-The biggest safe speedup is therefore fewer model starts:
+The biggest safe speedup is therefore fewer and cheaper model calls:
 
-1. group compatible non-dialogue shots into One Shot;
-2. stop reference/video attempts after a fully passing 0.98 candidate;
-3. keep three attempts as the maximum for weaker candidates;
-4. preserve one-GPU serialization on Apple Silicon.
+1. route stable 3/5/10-second compatible groups to LTX native Multi-shot;
+2. route stable 30–120-second compatible groups from H3 to LTX One Shot;
+3. use High Fast once on other eligible H3 shots, escalating failures to Best;
+4. stop reference/video attempts after a fully passing 0.98 candidate;
+5. keep three attempts as the maximum for weaker candidates;
+6. preserve one-GPU serialization on Apple Silicon.
 
 Do not solve the problem by running H3 and Ollama simultaneously. They share
 the same unified-memory GPU resource and can make both jobs slower while
 increasing memory pressure and thermal load.
+
+### Calibrated image and Vision route (verified 2026-12-04)
+
+The installed image models were benchmarked on the same Paper Crane profile,
+Noah/café/crane assets and the checksum-locked nine-video style pack:
+
+- FLUX 3 Distilled Q8 plus one designated style-only frame: about 140 seconds
+  and 12 GB peak for a clean 9:16 full-body character. The candidate passed
+  identity/style/composition/continuity at 1.0 after structural and two-pass
+  medium QA.
+- P-H3 Image Fast: about 178 seconds, but produced oversized/toy feature-film
+  proportions and failed the medium gate.
+- Ming-Image 0.2 Design: about 274 seconds and interpreted the style mosaic as
+  multiple panels; it is not the canonical character lane.
+- MiniMax-H3-Image 1 MP:
+  - 9:16 isolated single character: about 221 seconds, 4.8 GB peak;
+  - 16:9 empty café: about 223 seconds, 4.8 GB peak;
+  - 1:1 prop: about 265 seconds.
+  It is the canonical lane for locations, props and shot anchors. Long
+  story context, a wide canonical character sheet and negative constraints
+  placed at the end caused real duplication failures.
+- H3 Restyle BF16 is no longer the default. At 0.85–1.0 it did not improve the
+  locked medium enough to justify another 215–225 seconds and about 42 GB
+  peak; at 1.3 it changed a mature character into toy/cartoon proportions.
+
+Studio therefore defaults the local live image route to:
+
+1. FLUX 3 Distilled Q8 plus one style-only sample for canonical
+   character/wardrobe/profile/dataset images (`STUDIO_CHARACTER_IMAGE_ENGINE=flux3`);
+2. MiniMax-H3-Image 1 MP via the low-memory streamed runner for locations,
+   props and shot anchors;
+3. candidate-only exact-count QA: one person/prop, zero people for empty
+   locations, no collage, repeat, contact sheet or unwanted text/handwriting;
+4. a separate content review that never mixes canonical context tiles into
+   the candidate image;
+5. two bounded Instruct style passes: a descriptive score, then a deterministic
+   same-family medium tie-break. No model-route shortcut can set style 1.0.
+
+Production QA now separates the checks that previously false-passed:
+
+- `assetAuditSchema` is candidate-only and blocks exact-count, duplicate,
+  collage/contact-sheet, wrong-category and writing-like mark defects;
+- canonical character context is not attached to location/prop QA, so a
+  portrait can never be mistaken for the location candidate;
+- a style-policy rerender recognizes legacy `done + staleReason` rows and
+  regenerates them instead of trusting an old file left on disk;
+- task elapsed resets for a policy rerender while whole-job `firstStartedAt`
+  and monotonic progress remain preserved.
+
+`STUDIO_VISION_MODEL=qwen3-vl:4b-instruct` is fast (normally 6–12 seconds) and
+does not consume output tokens on hidden reasoning.
+`STUDIO_VISION_STYLE_TIEBREAK=qwen3-vl:4b-instruct` is a bounded 128-token,
+one-field second medium judgment. It avoids the thinking model's frequent
+truncation-with-no-JSON failure. Structured-output truncation retries once and
+still fails closed.
+
+Opt-in Restyle still uses the installed pinned BF16 script. It must be
+justified by a style-only failure after content, count and structural QA pass;
+it is never automatic merely because the model route is H3.
+
+### Current verified live anchors
+
+`film-8e61268d1cf5` is running through the Studio worker. These canonical
+anchors passed 1.0/1.0/1.0/1.0 for
+identity/style/composition/continuity:
+
+- Noah: one isolated full-body mature character, FLUX 3 + one style sample;
+- café: one continuous empty 16:9 location, exact zero people;
+- paper crane: one ivory origami crane, exact zero handwriting/text.
+
+The latter two use compact H3 prompts and skip Restyle. Accepted files are
+durable; temporary/rejected takes remain visible but are never selected into
+the final master.
+
+### Long-lived HTTP and orphan recovery
+
+Phosphene image generation exceeded Node's built-in 300-second header timeout.
+The 310-second FLUX image completed on disk while Studio believed the socket
+failed. Phosphene HTTP now uses a loopback-only Undici dispatcher with a
+two-hour header/body window, rediscovery on provider port restart and the image
+library endpoint for exact request reattachment. A direct image is reattached
+only when prompt, seed, engine family, uploaded reference set and completion
+time match the submitted request; otherwise it is safely resubmitted.
+
+### True 60 FPS
+
+Frame repetition is not the 60 FPS default. A measured 3-second 1080p
+24-to-60 optical test produced exactly 180 frames in 39 seconds (about 13
+minutes for 60 seconds of source footage) with no visible contact-sheet
+ghosting in the sampled motion. Studio now defaults to
+`STUDIO_INTERPOLATION=optical` and interpolates per shot, never across a cut.
 
 ## 2. First task for the next Codex session
 
@@ -102,11 +207,18 @@ uses `lastRunStartedAt` for the attempt instead of resetting the logical clock.
 The server restart test now verifies that elapsed clocks, task counts and
 pipeline high-water survive a server restart while a live GPU lock remains.
 
-### Remaining work
+### Implemented runtime plan
 
-Keep the authoritative time in the local workspace, not browser `localStorage`.
-For the next phase, complete an immutable logical task plan so the total is
-exact rather than derived from current Blueprint dimensions.
+The authoritative clock remains in the local workspace. Production builds and
+persists an immutable logical plan in `workspace/<project>/runtime-plan.json`
+and `state.runtimePlan`. Each task has a stable phase, label and status:
+`pending`, `running`, `done`, `blocked` or `skipped`. Attempt count is separate,
+so a logical task cannot inflate the total when it needs a retry.
+
+New projects with the plan show `estimated:false` and an exact completed/total
+count. Older checkpoints without a plan retain the labelled fallback estimate
+until a resumed run initializes the plan. The mock end-to-end render verified
+all persisted tasks reached `done` with zero pending work.
 
 Current queue fields in `.studio-jobs/<job-id>/job.json`:
 
@@ -131,12 +243,15 @@ Current per-step field in `workspace/<project>/state.json`:
 }
 ```
 
-Recommended next-step fields:
+The checkpoint's persisted `state.runtimePlan.tasks[]` entries contain:
 
 ```json
 {
-  "taskCompletedAt": "ISO timestamp or omitted",
-  "logicalTaskId": "stable task-plan id or omitted"
+  "id": "stable task-plan id",
+  "status": "pending | running | done | blocked | skipped",
+  "attempts": 0,
+  "startedAt": "ISO timestamp or omitted",
+  "completedAt": "ISO timestamp or omitted"
 }
 ```
 
@@ -151,6 +266,12 @@ Required semantics:
 - `job.startedAt` is kept equal to `firstStartedAt` for compatibility.
 - `progressHighWaterPct` is monotonic for the job and is initialized from disk
   on every server start.
+- A dropped worker with a live provider job or recoverable direct-image step
+  becomes `waiting_external`; Studio reconciles when the provider is idle and
+  preserves the same checkpoint. A real content/QA failure does not auto-loop.
+- A changed style pack invalidates style-dependent image/video steps and creates
+  a policy migration. If the only changed runtime policy is that pack, the
+  orchestrator applies the migration and regenerates stale media safely.
 - If legacy state lacks a durable timestamp, migrate once from the best
   available persisted value:
   `state.runtime.taskStartedAt`, `steps[key].taskStartedAt`,
@@ -181,72 +302,45 @@ server restart. Keep adding:
 Do not implement this only in browser code. Browser reload is easy; server
 restart and external worker survival are the real durability cases.
 
-## 3. Total task count is still estimated
+## 3. Exact logical task count
 
-The UI displays:
+Planned new jobs display:
 
 ```text
-6/200 task đã xong · đang task 7 · 3% ước tính tổng pipeline
+6/53 task đã xong · 7 attempt · đang task 7 · 18% tổng pipeline
 ```
 
-`src/job-runtime.ts` builds totals from Blueprint dimensions:
+`src/runtime-plan.ts` creates a stable plan from validated Blueprint and
+capability-negotiated native groups. `src/job-runtime.ts` falls back to a
+dimension-derived estimate only when a checkpoint predates the plan.
+
+The exact plan includes:
 
 - selected still/reference tasks;
 - character, body and profile references;
 - wardrobe, props and locations;
-- one logical task per shot plus an expanding retry count when take 1 is not
-  excellent;
+- one native group render task plus one independent QA/approval task per shot;
 - voice jobs;
 - regenerated sound;
 - music/master;
 - film review windows;
 - export.
 
-This is useful but still an estimate because:
+The pre-plan fallback is useful but remains an estimate because:
 
 - provider retries are dynamic;
 - model QA may add a retake;
 - native sequence support can regroup shots;
 - engine routing can change.
 
-The current optimization already removes redundant reference takes and only
-generates shot-specific body/profile views, but the total remains an estimate.
-The correct next model is an immutable logical task plan:
+The implemented plan removes the ambiguity for newly initialized jobs:
 
-1. Build a plan after Blueprint validation and preflight.
-2. Persist it in the queue job or project state.
-3. Give each logical task a stable ID, phase and display label.
-4. Record `pending`, `running`, `done`, `blocked`, `skipped` and retry count.
-5. Count attempts separately from logical tasks.
-6. Display exact logical task progress and expose attempts as a secondary
-   value.
-7. If planning is incomplete, keep the `ước tính` label. Do not present a
-   heuristic as exact.
-
-Suggested file:
-
-```text
-workspace/<project>/runtime-plan.json
-```
-
-Suggested shape:
-
-```json
-{
-  "schemaVersion": 1,
-  "projectId": "project-id",
-  "createdAt": "ISO timestamp",
-  "tasks": [
-    {
-      "id": "prepare-character-elias",
-      "phase": "prepare",
-      "label": "Character reference: Elias",
-      "status": "pending",
-      "attempts": 0
-    }
-  ]
-}
-```
+1. build after live capability negotiation and optimized native routing;
+2. persist the same plan into the checkpoint and project directory;
+3. mark stable logical tasks at reference, voice, native group, shot QA,
+   sound, master, film review and export boundaries;
+4. retain attempts independently;
+5. keep the old `ước tính` label only for checkpoints predating the plan.
 
 ## 4. Source-of-truth order
 
@@ -480,7 +574,7 @@ Do not collapse `blocked` and `waiting_external`.
 - Hiding project cards is no longer supported. The UI has Delete and Open
   Folder.
 
-## 8. Current creative profile: seven-reference v2
+## 8. Current creative profile: nine-reference v3
 
 Primary files:
 
@@ -494,13 +588,13 @@ Primary files:
 Profile ID:
 
 ```text
-reference-commercial-m1max64-v2
+reference-commercial-m1max64-v3
 ```
 
-Seven local references:
+Nine local references:
 
 ```text
-157a, 29b6, 2b0a, 5d51, 57c3, 66e5, 9b0e
+0fa6, 157a, 1bf9, 29b6, 2b0a, 5d51, 57c3, 66e5, 9b0e
 ```
 
 Common container:
@@ -544,7 +638,7 @@ Audio targets:
 
 The active `Film Brief visualStyle` is authoritative. If the user edits or
 clears that field, generation must follow the new value. Do not restore the
-default seven-reference style implicitly.
+default nine-reference style implicitly.
 
 ### Production speed optimizations already implemented
 
@@ -700,6 +794,10 @@ Be careful with false claims:
 - provider, QA, output, continuity and sequence tests cover the remaining
   focused areas.
 
+Latest validation: strict TypeScript passed, dashboard build passed, Problems
+reported no errors, and the full suite passed 214/214 including thinking-only
+Ollama retry coverage.
+
 ## 12. Complexity hotspots
 
 Approach these carefully:
@@ -757,7 +855,7 @@ pnpm run build:web
 
 Last full validation before this handoff:
 
-- 192/192 tests passing;
+- 192/192 baseline tests passing before the adaptive Fast/runtime-plan change;
 - TypeScript strict check passing;
 - hosted dashboard build passing;
 - VS Code Problems: 0.
@@ -785,17 +883,38 @@ Do not:
 
 ## 15. Recommended Codex work order
 
-1. Fix durable runtime continuity in Section 2.
-2. Add an immutable logical runtime plan so completed/total tasks are exact
-   rather than estimated.
-3. Add browser/server-restart integration tests.
-4. Update UI labels once values are durable and exact.
-5. Reconcile the stale YuE2 paragraph in `README.md`.
-6. Run targeted tests, full tests, typecheck, web build and Problems.
-7. Verify the live browser after a real page reload and a controlled server
-   restart.
-8. Do not interrupt an active production worker while performing those
-   checks.
+1. Restart Studio once to load the adaptive source and provider policy.
+2. Run a bounded 3–5-second live High Fast benchmark, record
+   `qa/<shot>-performance-take1.json`, and compare actual time with provider
+   `tristep_min_i2v`.
+3. Run full tests, typecheck, web build and Problems after any threshold
+   calibration.
+4. Calibrate lip-sync and motion thresholds on a labelled 50–100 take golden
+   set; do not tighten a heuristic from one anecdotal clip.
+5. Add provider-phase actual-vs-ETA telemetry if the first benchmark differs
+   materially from live status.
+6. Do not interrupt an active production worker while performing those checks.
+
+## 16. External research basis
+
+- Phosphene H3 engine and Apple Silicon lanes:
+  <https://github.com/mrbizarro/Phosphene/blob/main/docs/H3_ENGINE.md>
+- Phosphene benchmark method:
+  <https://github.com/mrbizarro/Phosphene/blob/main/docs/BENCH_REVIEWER_GUIDE.md>
+- LTX multi-shot/dialogue constraints:
+  <https://github.com/mrbizarro/Phosphene/blob/main/docs/LTX_DIALOGUE.md>
+- Conservative mouth-envelope diagnostic:
+  <https://github.com/mrbizarro/Phosphene/blob/main/scripts/lipsync_check.py>
+- Seam colour/audio evidence and failure modes:
+  <https://github.com/mrbizarro/Phosphene/blob/main/scripts/join_smooth.py>
+- Local Apple-Silicon TTS/STT/audio candidates:
+  <https://github.com/Blaizzy/mlx-audio>
+- Native MLX LTX implementation and compatibility:
+  <https://github.com/dgrauet/ltx-2-mlx>
+
+These sources informed capability-checked routing and QA. Do not transplant
+CUDA-only kernels into this M1/MPS/MLX pipeline, and do not treat vendor
+benchmarks as a substitute for a measured local render.
 
 ## 16. Fast triage questions
 

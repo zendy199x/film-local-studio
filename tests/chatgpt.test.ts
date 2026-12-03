@@ -13,6 +13,14 @@ test('ChatGPT prompt is a strict one-pass contract with a mandatory deterministi
  assert.match(prompt,/Return exactly one ```json code block/);
  assert.match(prompt,/3, 5 or 10/);
  assert.match(prompt,/24 canonical references/);
+ assert.match(prompt,/"audioProfile": "balanced"/);
+ assert.match(prompt,/audioProfile MUST be exactly "balanced"/);
+ assert.match(prompt,/Never invent cinematic, immersive, expressive, surround, filmic/);
+ assert.match(prompt,/ZERO-TOLERANCE CHARACTER STRUCTURE/);
+ assert.match(prompt,/Do not return a two-key character object/);
+ assert.match(prompt,/FINAL CHARACTER GATE/);
+ assert.match(prompt,/animal or silent character/);
+ assert.match(prompt,/"review": \{\n\s+"mode": "vision",\n\s+"attempts": 3,\n\s+"threshold": 0.82,\n\s+"speech": false/);
  assert.match(prompt,/JSON\.parse/);
  assert.match(prompt,/NEW GENERATION: never copy an ID from an earlier answer/);
  assert.match(prompt,/Output settings and root ID form one immutable project identity/);
@@ -21,7 +29,7 @@ test('ChatGPT prompt is a strict one-pass contract with a mandatory deterministi
  assert.doesNotMatch(prompt,/eight-image conditioning budget/);
 });
 test('repair prompt preserves invalid Blueprint and reuses the same strict current-settings contract',()=>{
- const original='{"schemaVersion":1,"id":"broken"}';
+ const original='```json\n{"schemaVersion":1,"id":"broken","characters":[{"id":"elias","description":"Elderly lamplighter"}]}\n```';
  const prompt=buildChatGPTRepairPrompt(original,'Blueprint: s014 invalid', 'Keep the approved story',{width:2560,height:1440,fps:30},false);
  assert.match(prompt,/REPAIR MODE/);
  assert.match(prompt,/# REPAIR MODE/);
@@ -30,7 +38,19 @@ test('repair prompt preserves invalid Blueprint and reuses the same strict curre
  assert.ok(prompt.includes(original));
  assert.match(prompt,/Fix all errors in one pass/);
  assert.match(prompt,/REPAIR MODE is explicit: preserve the original JSON ID/);
+ assert.match(prompt,/replace it with "balanced"/);
+ assert.match(prompt,/Character voice audit from ORIGINAL JSON/);
+ assert.match(prompt,/elias: voice=MISSING/);
+ assert.match(prompt,/Root id MUST be exactly "broken"/);
  assert.doesNotMatch(prompt,/NEW GENERATION: never copy an ID from an earlier answer/);
+});
+test('prompt exposes the complete mandatory character voice enum next to the exact shape',()=>{
+ const prompt=buildChatGPTPrompt('A silent dog follows a child',{takeCount:3},false);
+ const contract=prompt.slice(0,prompt.indexOf('# ChatGPT Director'));
+ for(const voice of ['ryan','aiden','serena','vivian','uncle_fu','dylan','eric','ono_anna','sohee']){
+  assert.ok(contract.includes('"'+voice+'"'),voice);
+ }
+ assert.match(contract,/\{"id":"lowercase_id","description":"one complete canonical description","voice":"one exact allowed voice id"\}/);
 });
 test('pasted Blueprint preview preserves cast and story with output override',()=>{const {example}=directorKit();const p=previewBlueprint(example,{fps:60,subtitles:'vi'});assert.equal(p.seconds,15);assert.equal(p.shots.length,5);assert.equal(p.characters.length,2);assert.equal(p.continuity,true);assert.equal(p.output.fps,60);assert.equal(p.output.subtitles,'vi');assert.equal(p.shots[0].action,example.shots[0].action);assert.throws(()=>previewBlueprint({}));});
 

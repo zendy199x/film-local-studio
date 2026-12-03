@@ -937,6 +937,385 @@
         max-height: 280px;
         color: #bfc7d5;
       }
+      .queue-production {
+        display: grid;
+        gap: 10px;
+        padding-top: 2px;
+      }
+      .queue-production[hidden] {
+        display: none;
+      }
+      .queue-production-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+      }
+      .queue-production-head strong {
+        font-size: 12px;
+      }
+      .queue-production-head span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .queue-shot-strip {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 142px;
+        gap: 8px;
+        padding: 1px 1px 7px;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scrollbar-width: thin;
+      }
+      .queue-shot-card {
+        display: grid;
+        gap: 7px;
+        min-height: 112px;
+        margin: 0;
+        padding: 7px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #131720;
+        color: var(--text);
+        text-align: left;
+      }
+      .queue-shot-card:hover:not(:disabled) {
+        border-color: #526073;
+        background: #181d27;
+        transform: none;
+      }
+      .queue-shot-card[aria-pressed="true"] {
+        border-color: #7e6ca8;
+        box-shadow: inset 0 0 0 1px #4e4269;
+      }
+      .queue-shot-thumb {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 5px;
+        background: #0d1016;
+        color: #7e8798;
+        font: 700 22px/1 ui-monospace, Menlo, monospace;
+      }
+      .queue-shot-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .queue-shot-card-copy {
+        display: grid;
+        gap: 3px;
+      }
+      .queue-shot-card-copy strong {
+        overflow: hidden;
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .queue-shot-card-copy small {
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .queue-shot-inspector {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(210px, 0.55fr);
+        gap: 12px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #11151d;
+      }
+      .queue-shot-media {
+        display: grid;
+        align-content: center;
+        min-height: 230px;
+        overflow: hidden;
+        border-radius: 7px;
+        background: #090b10;
+      }
+      .queue-shot-media video,
+      .queue-shot-media img {
+        display: block;
+        width: 100%;
+        max-height: 420px;
+        object-fit: contain;
+      }
+      .queue-shot-placeholder {
+        display: grid;
+        place-items: center;
+        min-height: 210px;
+        padding: 24px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .queue-shot-side {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+      }
+      .queue-shot-side h4 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .queue-shot-side p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.55;
+      }
+      .queue-shot-side .queue-shot-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 10px;
+        color: #aeb7c6;
+        font: 10px/1.4 ui-monospace, Menlo, monospace;
+      }
+      .queue-shot-takes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .queue-shot-takes button {
+        margin: 0;
+        padding: 6px 8px;
+        border-radius: 6px;
+        font-size: 10px;
+      }
+      .queue-shot-takes button[aria-pressed="true"] {
+        border-color: #75629c;
+        background: #2b2440;
+      }
+      .queue-preview-note {
+        padding: 7px 9px;
+        border-left: 2px solid var(--amber);
+        background: #26231b;
+        color: #d9c89e;
+        font-size: 10px;
+        line-height: 1.5;
+      }
+      .queue-preview-nav {
+        display: flex;
+        gap: 6px;
+      }
+      .queue-preview-nav button {
+        flex: 1 1 0;
+        margin: 0;
+        padding: 7px 9px;
+        border-radius: 6px;
+        font-size: 10px;
+      }
+      .queue-production-info {
+        display: grid;
+        gap: 10px;
+      }
+      .queue-project-locator {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 11px;
+        border: 1px solid #3b4352;
+        border-radius: 9px;
+        background:
+          linear-gradient(90deg, rgb(76 91 116 / 0.16), transparent 70%),
+          #10151e;
+      }
+      .queue-project-path {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+      }
+      .queue-project-path span {
+        color: var(--muted);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .queue-project-path button {
+        display: block;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #d3dbea;
+        font: 10px/1.45 ui-monospace, Menlo, monospace;
+        overflow: hidden;
+        text-align: left;
+        text-decoration: underline;
+        text-decoration-color: #59667a;
+        text-underline-offset: 3px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .queue-project-path button:hover {
+        background: transparent;
+        color: #f3f6fb;
+        text-decoration-color: #9ba8bd;
+      }
+      .queue-project-actions {
+        display: flex;
+        gap: 6px;
+      }
+      .queue-project-actions button {
+        margin: 0;
+        padding: 7px 9px;
+        border-radius: 6px;
+        font-size: 10px;
+        white-space: nowrap;
+      }
+      .queue-task-detail {
+        display: grid;
+        gap: 8px;
+        padding: 11px 12px;
+        border: 1px solid #384457;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #171d28, #121620);
+      }
+      .queue-task-detail-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: start;
+      }
+      .queue-task-detail-head h4,
+      .queue-blueprint-panel h4 {
+        margin: 0;
+        font-size: 13px;
+      }
+      .queue-task-detail-head span,
+      .queue-task-detail small {
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .queue-task-description {
+        color: #b7c1cf;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+      .queue-task-stage {
+        display: grid;
+        gap: 4px;
+        padding: 8px 9px;
+        border-left: 2px solid #6f83a3;
+        background: #111824;
+      }
+      .queue-task-stage strong {
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .queue-task-stage span {
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.5;
+      }
+      .queue-info-stats,
+      .queue-shot-facts {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .queue-info-stat {
+        display: grid;
+        gap: 3px;
+        min-width: 0;
+        padding: 7px 8px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #0f131a;
+      }
+      .queue-info-stat span {
+        color: var(--muted);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .queue-info-stat strong {
+        overflow: hidden;
+        font-size: 10px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+      .queue-blueprint-panel {
+        display: grid;
+        gap: 9px;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #10141b;
+      }
+      .queue-blueprint-panel details {
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid var(--line);
+      }
+      .queue-blueprint-panel details:first-of-type {
+        border-top: 0;
+      }
+      .queue-blueprint-panel summary {
+        padding: 10px 0;
+        color: var(--text);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .queue-blueprint-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        padding-bottom: 8px;
+      }
+      .queue-blueprint-panel details[open] > .queue-blueprint-columns {
+        max-height: 520px;
+        overflow: auto;
+        padding-right: 4px;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      .queue-blueprint-block {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        padding: 9px 10px;
+        border: 1px solid #272e3b;
+        border-radius: 7px;
+        background: #0c1016;
+      }
+      .queue-blueprint-block strong {
+        font-size: 10px;
+      }
+      .queue-blueprint-block p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+      }
+      .queue-blueprint-block ul,
+      .queue-blueprint-block ol {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.5;
+      }
+      .queue-blueprint-block code {
+        display: block;
+        color: #bec8d8;
+        font: 9px/1.45 ui-monospace, Menlo, monospace;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .queue-blueprint-loading {
+        padding: 10px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 10px;
+        text-align: center;
+      }
       @keyframes live-pulse {
         70% {
           box-shadow: 0 0 0 6px rgb(101 214 164 / 0%);
@@ -1038,6 +1417,28 @@
         }
         .queue-job-actions .danger-quiet {
           margin-left: 0;
+        }
+        .queue-shot-inspector {
+          grid-template-columns: 1fr;
+        }
+        .queue-info-stats,
+        .queue-shot-facts {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .queue-blueprint-columns {
+          grid-template-columns: 1fr;
+        }
+        .queue-project-locator {
+          grid-template-columns: 1fr;
+        }
+        .queue-project-actions {
+          justify-content: stretch;
+        }
+        .queue-project-actions button {
+          flex: 1 1 0;
+        }
+        .queue-shot-media {
+          min-height: 170px;
         }
         .production-summary {
           grid-template-columns: 1fr;
@@ -1872,7 +2273,7 @@ Auto — choose genre and pacing to fit the story</textarea
                         class="compact"
                         placeholder="Để trống nếu muốn ChatGPT tự chọn"
                       >
-High-End Painterly Cinematic stylized 3D / illustrated 2.5D animated feature-film look based on seven locally analyzed reference films. Create original handcrafted sculptural characters with unmistakable graphic silhouettes, simplified facial planes, restrained expressive exaggeration, tactile matte cloth/paper/wood/skin/metal, subtle brush-textured color blocks and designed hair or fur clumps. Build convincing depth with composed foreground, midground and background, grounded contact shadows, dimensional light, readable value shapes and stable perspective. Choose a coherent story-led palette rather than one fixed LUT: warm practical daylight, cool negative space, low-key dusk/night or controlled saturated fantasy can appear when motivated. Hold one shape grammar, material finish, character proportion and color logic across the film. Favor clean cinematic grades, soft atmospheric depth and physically readable volume, not glossy plastic CGI, generic toy animation, hyperreal skin/fur, anime drift, flat cutouts, excessive sharpening or unstable generated detail. Never copy a reference character, plot, brand, frame, logo, caption, watermark or soundtrack; create original visual design and apply this direction to the user's idea.</textarea
+High-End Painterly Cinematic stylized 3D / illustrated 2.5D animated feature-film look based on nine locally analyzed reference films. Create original handcrafted sculptural characters with unmistakable graphic silhouettes, simplified facial planes, restrained expressive exaggeration, tactile matte cloth/paper/wood/skin/metal, subtle brush-textured color blocks and designed hair or fur clumps. Build convincing depth with composed foreground, midground and background, grounded contact shadows, dimensional light, readable value shapes and stable perspective. Choose a coherent story-led palette rather than one fixed LUT: warm practical daylight, cool negative space, low-key dusk/night or controlled saturated fantasy can appear when motivated. Hold one shape grammar, material finish, character proportion and color logic across the film. Favor clean cinematic grades, soft atmospheric depth and physically readable volume, not glossy plastic CGI, generic toy animation, hyperreal skin/fur, anime drift, flat cutouts, excessive sharpening or unstable generated detail. Never copy a reference character, plot, brand, frame, logo, caption, watermark or soundtrack; create original visual design and apply this direction to the user's idea.</textarea
                       ><small
                         >Phong cách đã chọn được giữ nguyên cho toàn bộ phim khi
                         Generate. Xóa trường này nếu muốn dùng style trong
@@ -3666,7 +4067,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           $("paste").value = JSON.stringify(r.blueprint, null, 2);
           $("blueprint").value = "";
           $("matchBrief").checked = true;
-          showBlueprint(r.preview);
+          showBlueprint(r.preview, r.blueprint);
           showMessage(
             "Đã đồng bộ mục đích sử dụng. Blueprint hợp lệ; bấm Generate để kiểm tra model.",
           );
@@ -3684,7 +4085,126 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           saveDraft();
         }
       };
-      function showBlueprint(r) {
+      function importedBlueprintOverview(blueprint) {
+        if (!blueprint) return [];
+        return [
+          blueprintTextBlock("Art direction", blueprint.style),
+          blueprintTextBlock(
+            "Output / workflow",
+            `${blueprint.width}×${blueprint.height} · ${blueprint.fps} FPS · ${String(blueprint.quality || "").toUpperCase()} · image ${blueprint.imageEngine || "auto"} · media ${blueprint.mediaRoute || "auto"} · upscale ${blueprint.upscaleMethod || "auto"}`,
+          ),
+          blueprintTextBlock(
+            "Review / audio",
+            `${blueprint.review?.mode || "technical"} · ${blueprint.review?.attempts || 1} take · threshold ${blueprint.review?.threshold ?? "—"} · audio profile ${blueprint.audioProfile || "balanced"}`,
+          ),
+          blueprintTextBlock(
+            "Soundtrack",
+            `${blueprint.music?.mode || "none"}\n${blueprint.music?.style || ""}`,
+          ),
+          blueprintTextBlock(
+            "Story beats",
+            (blueprint.continuity?.beats || []).map(
+              (beat) => `${beat.id}: ${beat.purpose}`,
+            ),
+            "list",
+          ),
+        ];
+      }
+      function importedBlueprintShotList(blueprint) {
+        return (blueprint.shots || []).map((shot) => {
+          const cinematic = shot.cinematic || {};
+          const direction = shot.direction || {};
+          const beats = formatTimedRows(cinematic.beats, "action");
+          const audioEvents = formatTimedRows(
+            cinematic.audioEvents,
+            "description",
+          );
+          const dialogue = formatDialogue(shot.dialogue, "DIALOGUE");
+          return blueprintTextBlock(
+            `${shot.id} · ${shot.seconds}s · ${shot.engine.toUpperCase()} · ${shot.location}`,
+            [
+              `ACTION: ${shot.action}`,
+              `FRAMING: ${shot.framing}`,
+              `CAMERA: ${shot.camera}`,
+              `LIGHTING: ${shot.lighting}`,
+              `SOUND: ${shot.sound}`,
+              `WARDROBE: ${shot.wardrobe}`,
+              `PURPOSE: ${direction.purpose || "—"}`,
+              `EMOTION: ${direction.emotion || "—"}`,
+              `SCREEN: ${direction.screenDirection || "—"}`,
+              `CINEMATIC: ${cinematic.transition || "cut"} · ${cinematic.lensMm || "—"}mm · ${cinematic.focus || "—"}`,
+              `ACTING: ${cinematic.acting || "—"}`,
+              `START: ${direction.startFrame || "—"}`,
+              `END: ${direction.endFrame || "—"}`,
+              `BEATS: ${beats}`,
+              `AUDIO EVENTS: ${audioEvents}`,
+              dialogue,
+            ]
+              .filter(Boolean)
+              .join("\n\n"),
+          );
+        });
+      }
+      function formatDialogue(dialogue, prefix = "") {
+        if (!dialogue) return "";
+        const lines = [`${dialogue.speaker}: ${dialogue.text}`];
+        if (dialogue.translation) lines.push(dialogue.translation);
+        const text = lines.join(prefix ? " / " : "\n");
+        return prefix ? `${prefix}: ${text}` : text;
+      }
+      function formatTimedRows(rows, textKey) {
+        if (!Array.isArray(rows) || !rows.length) return "—";
+        return rows
+          .map((row) => {
+            const time = row.at === undefined ? "" : row.at + "s ";
+            return time + (row[textKey] || "");
+          })
+          .join(" | ");
+      }
+      function appendImportedBlueprintInformation(container, blueprint) {
+        if (!blueprint) return;
+        const panel = el("section", undefined, "queue-blueprint-panel");
+        panel.append(el("h4", "Thông tin Blueprint đã đọc từ JSON"));
+        panel.append(
+          productionInfoDetails(
+            "Tổng quan phim · style, output, music, QA",
+            importedBlueprintOverview(blueprint),
+            true,
+          ),
+        );
+        panel.append(
+          productionInfoDetails(
+            `Nhân vật · ${blueprint.characters?.length || 0}`,
+            (blueprint.characters || []).map((character) =>
+              blueprintTextBlock(
+                `${character.id} · voice ${character.voice}`,
+                character.description,
+              ),
+            ),
+          ),
+          productionInfoDetails(
+            `Bối cảnh & props · ${(blueprint.locations || []).length} location`,
+            [
+              ...(blueprint.locations || []).map((location) =>
+                blueprintTextBlock(`Location · ${location.id}`, location.description),
+              ),
+              ...Object.entries(blueprint.continuity?.props || {}).map(
+                ([id, prop]) =>
+                  blueprintTextBlock(
+                    `Prop · ${id}`,
+                    `${prop.description}\nInitial: ${prop.initial}`,
+                  ),
+              ),
+            ],
+          ),
+          productionInfoDetails(
+            `Shot plan · ${(blueprint.shots || []).length} shot`,
+            importedBlueprintShotList(blueprint),
+          ),
+        );
+        container.append(panel);
+      }
+      function showBlueprint(r, blueprint = null) {
         clearBlueprintError();
         const a = $("blueprintSummary");
         a.replaceChildren(
@@ -3753,6 +4273,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
               ),
             );
         }
+        appendImportedBlueprintInformation(a, blueprint);
       }
       let generating = false;
       let checkingModels = false,
@@ -4188,7 +4709,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           );
           if (key !== modelInputKey())
             throw new Error("Cấu hình đã thay đổi. Bấm Generate lại.");
-          showBlueprint(validated);
+          showBlueprint(validated, payload.blueprint);
           btn.lastChild.textContent = "Đang xác minh model trực tiếp…";
           setRenderOverlay(
             true,
@@ -4578,10 +5099,11 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           "Đang kiểm tra kịch bản…",
           async () => {
             const key = modelInputKey();
+            const blueprint = await getBlueprint();
             const r = await api(
               "/api/validate-blueprint",
               {
-                blueprint: await getBlueprint(),
+                blueprint,
                 settings: settings(),
                 brief: activeBrief(),
                 allowYue2: useYue2ForCurrentProject(),
@@ -4596,7 +5118,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
               );
               return;
             }
-            showBlueprint(r);
+            showBlueprint(r, blueprint);
             showMessage(
               "Blueprint hợp lệ. Bấm Generate Cinematic Video để kiểm tra model và sản xuất.",
             );
@@ -5025,6 +5547,99 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           );
         }
       }
+      function projectPathForJob(job) {
+        if (job.projectPath) return job.projectPath;
+        const folder =
+          job.projectFolder ||
+          job.productionPreview?.folder ||
+          projectFolderForJob(job);
+        return folder ? `workspace/${folder}` : "";
+      }
+      async function copyProjectPath(job) {
+        const path = projectPathForJob(job);
+        if (!path) {
+          notifyCopy(
+            "warning",
+            "Project chưa có thư mục",
+            "Folder sẽ được tạo khi worker bắt đầu production.",
+          );
+          return;
+        }
+        let copied = false;
+        if (navigator.clipboard?.writeText) {
+          try {
+            await Promise.race([
+              navigator.clipboard.writeText(path),
+              new Promise((_, reject) =>
+                setTimeout(() => reject(new Error("clipboard timeout")), 1200),
+              ),
+            ]);
+            copied = true;
+          } catch {}
+        }
+        if (!copied) {
+          const fallback = el("textarea", undefined, "code queue-json-fallback");
+          fallback.value = path;
+          fallback.setAttribute("readonly", "readonly");
+          document.body.append(fallback);
+          fallback.focus();
+          fallback.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch {}
+          if (copied) fallback.remove();
+          else {
+            notifyCopy(
+              "warning",
+              "Chưa copy tự động",
+              "Đường dẫn đã được chọn. Nhấn Cmd+C hoặc Ctrl+C.",
+            );
+            setTimeout(() => fallback.remove(), 10000);
+            return;
+          }
+        }
+        if (copied) {
+          notifyCopy(
+            "success",
+            "Đã copy đường dẫn project",
+            path,
+          );
+        }
+      }
+      function createJobProjectLocator(job) {
+        const folder =
+          job.projectFolder ||
+          job.productionPreview?.folder ||
+          projectFolderForJob(job);
+        const path = projectPathForJob(job);
+        const region = el("section", undefined, "queue-project-locator");
+        region.setAttribute("aria-label", "Thư mục project");
+        const copy = el("div", undefined, "queue-project-path");
+        const pathButton = el(
+          "button",
+          path || "Folder chưa được tạo",
+        );
+        pathButton.type = "button";
+        pathButton.title = path || "Folder project";
+        pathButton.disabled = !path;
+        pathButton.onclick = () => copyProjectPath(job);
+        copy.append(el("span", "Đường dẫn project"), pathButton);
+        const actions = el("div", undefined, "queue-project-actions");
+        const open = el("button", "Mở thư mục", "secondary");
+        open.type = "button";
+        open.disabled =
+          !folder ||
+          (job.projectPathReady === false && !job.productionPreview);
+        open.onclick = () =>
+          openProjectDirectory({ folder, title: job.project || "Project" });
+        const copyButton = el("button", "Copy đường dẫn", "secondary");
+        copyButton.type = "button";
+        copyButton.disabled = !path;
+        copyButton.onclick = () => copyProjectPath(job);
+        actions.append(open, copyButton);
+        region.append(copy, actions);
+        return region;
+      }
       async function deleteProjectData(project, jobs) {
         const active = projectJobs(project, jobs).some((job) =>
           ["queued", "running", "waiting_external"].includes(job.status),
@@ -5429,6 +6044,9 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           job.rawLogAvailable,
           job.resumeCompatibility,
           job.providerCancellation,
+          job.projectFolder,
+          job.projectPath,
+          job.projectPathReady,
         ]);
       }
       function formatRuntimeDuration(seconds) {
@@ -5508,7 +6126,555 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           ? `${completed}/${total} task đã xong${current}`
           : `${completed} task đã xong`;
         const estimated = tasks?.estimated ? "ước tính " : "";
-        return `${count} · ${Math.round(Number(pipelinePct) || 0)}% ${estimated}tổng pipeline`;
+        const attempts =
+          !tasks?.estimated && Number(tasks?.attempts) > 0
+            ? ` · ${Number(tasks.attempts)} attempt`
+            : "";
+        return `${count}${attempts} · ${Math.round(Number(pipelinePct) || 0)}% ${estimated}tổng pipeline`;
+      }
+      const productionBlueprintCache = new Map();
+      const productionBlueprintLoads = new Map();
+      function blueprintObjectText(value) {
+        if (value === undefined || value === null || value === "") return "—";
+        if (Array.isArray(value) && !value.length) return "—";
+        if (typeof value === "object")
+          return JSON.stringify(value, null, 2);
+        return String(value);
+      }
+      function blueprintTextBlock(title, value, kind = "p") {
+        const block = el("div", undefined, "queue-blueprint-block");
+        block.append(el("strong", title));
+        if (kind === "code") {
+          block.append(el("code", blueprintObjectText(value)));
+        } else if (kind === "list" && Array.isArray(value)) {
+          const list = el("ul");
+          for (const item of value)
+            list.append(el("li", blueprintObjectText(item)));
+          block.append(list);
+        } else {
+          block.append(el("p", blueprintObjectText(value)));
+        }
+        return block;
+      }
+      function productionInfoStat(label, value) {
+        const box = el("div", undefined, "queue-info-stat");
+        box.append(el("span", label), el("strong", blueprintObjectText(value)));
+        return box;
+      }
+      function productionInfoDetails(title, blocks, open = false) {
+        const details = el("details");
+        details.open = open;
+        details.append(el("summary", title));
+        const columns = el("div", undefined, "queue-blueprint-columns");
+        columns.append(...blocks);
+        details.append(columns);
+        return details;
+      }
+      function productionShotFromBlueprint(blueprint, shotId) {
+        return (blueprint?.shots || []).find((shot) => shot.id === shotId);
+      }
+      function productionCharacterTask(blueprint, step) {
+        const character = (blueprint?.characters || []).find((item) =>
+          [
+            "character-",
+            "body-",
+            "profile-left-",
+            "profile-right-",
+            "costume-",
+          ].some((prefix) => step.startsWith(prefix + item.id)),
+        );
+        if (!character) return null;
+        let kind = "Nhân vật";
+        if (step.startsWith("body-")) kind = "Toàn thân";
+        else if (step.startsWith("profile-left-")) kind = "Profile trái";
+        else if (step.startsWith("profile-right-")) kind = "Profile phải";
+        return {
+          kind,
+          id: character.id,
+          title: kind + ": " + character.id,
+          description: character.description,
+        };
+      }
+      function productionLocationTask(blueprint, step) {
+        const location = (blueprint?.locations || []).find((item) =>
+          step.startsWith("location-" + item.id),
+        );
+        if (!location) return null;
+        return {
+          kind: "Bối cảnh",
+          id: location.id,
+          title: "Bối cảnh: " + location.id,
+          description: location.description,
+        };
+      }
+      function productionPropTask(blueprint, step) {
+        const entry = Object.entries(blueprint?.continuity?.props || {}).find(
+          ([id]) => step.startsWith("prop-" + id),
+        );
+        if (!entry) return null;
+        const [id, prop] = entry;
+        return {
+          kind: "Prop",
+          id,
+          title: "Prop: " + id,
+          description: prop.description + " · Trạng thái đầu: " + prop.initial,
+        };
+      }
+      function productionShotTaskKind(step) {
+        if (step.startsWith("still-") || step.includes("anchor"))
+          return "Anchor shot";
+        if (step.startsWith("video-") || step.includes("sequence"))
+          return "Video shot";
+        if (step.startsWith("speech-")) return "Dialogue / voice";
+        if (step.startsWith("sound-")) return "Sound design";
+        if (step.startsWith("review-") || step.startsWith("cross-"))
+          return "QA shot";
+        return "Shot";
+      }
+      function productionShotTask(blueprint, step) {
+        const shot = (blueprint?.shots || []).find(
+          (item) =>
+            step.includes("-" + item.id + "-") || step.endsWith("-" + item.id),
+        );
+        if (!shot) return null;
+        const kind = productionShotTaskKind(step);
+        return {
+          kind,
+          id: shot.id,
+          title: kind + ": " + shot.id,
+          description: shot.action,
+        };
+      }
+      function productionSpecialTask(blueprint, step) {
+        if (step.startsWith("music")) {
+          return {
+            kind: "Soundtrack",
+            id: "music",
+            title: "YuE2 full-film soundtrack",
+            description: blueprint?.music?.style || "Nhạc nền toàn phim",
+          };
+        }
+        if (step.startsWith("film-review")) {
+          return {
+            kind: "Final QA",
+            id: "film-review",
+            title: "Đánh giá toàn phim",
+            description:
+              "Kiểm tra continuity, boundary, audio, visual quality và master output.",
+          };
+        }
+        if (step.startsWith("final")) {
+          return {
+            kind: "Master",
+            id: "final",
+            title: "Render master cuối",
+            description: "Mux picture, dialogue, ambience, music, subtitle và final metadata.",
+          };
+        }
+        return null;
+      }
+      function productionTaskTarget(blueprint, currentStep) {
+        const step = String(currentStep || "");
+        const target =
+          productionCharacterTask(blueprint, step) ||
+          productionLocationTask(blueprint, step) ||
+          productionPropTask(blueprint, step) ||
+          productionShotTask(blueprint, step) ||
+          productionSpecialTask(blueprint, step);
+        if (target) return target;
+        return {
+          kind: "Pipeline",
+          id: step || "worker",
+          title: step || "Đang chờ worker",
+          description:
+            "Đợi runtime công bố task cụ thể hơn. Log vẫn được giữ theo thời gian.",
+        };
+      }
+      function productionTaskTake(step) {
+        const match = /-take(\d+)/.exec(String(step || ""));
+        return match ? Number(match[1]) : null;
+      }
+      function productionShotWindow(blueprint, shotId) {
+        let start = 0;
+        for (const [index, shot] of (blueprint?.shots || []).entries()) {
+          const window = {
+            id: shot.id,
+            index: index + 1,
+            total: blueprint.shots.length,
+            start,
+            end: start + Number(shot.seconds || 0),
+          };
+          if (shot.id === shotId) return window;
+          start = window.end;
+        }
+        return null;
+      }
+      function productionRelatedShots(blueprint, target) {
+        const shots = blueprint?.shots || [];
+        if (target.id && shots.some((shot) => shot.id === target.id))
+          return [productionShotWindow(blueprint, target.id)].filter(Boolean);
+        if (target.kind === "Bối cảnh") {
+          return shots
+            .filter((shot) => shot.location === target.id)
+            .map((shot) => productionShotWindow(blueprint, shot.id))
+            .filter(Boolean);
+        }
+        if (
+          ["Nhân vật", "Toàn thân", "Profile trái", "Profile phải"].includes(
+            target.kind,
+          )
+        ) {
+          return shots
+            .filter((shot) => shot.cast?.includes(target.id))
+            .map((shot) => productionShotWindow(blueprint, shot.id))
+            .filter(Boolean);
+        }
+        if (target.kind === "Prop") {
+          return shots
+            .filter((shot) => {
+              const before = shot.direction?.propBefore || {};
+              const after = shot.direction?.propAfter || {};
+              return (
+                Object.hasOwn(before, target.id) ||
+                Object.hasOwn(after, target.id)
+              );
+            })
+            .map((shot) => productionShotWindow(blueprint, shot.id))
+            .filter(Boolean);
+        }
+        return [];
+      }
+      function productionRelatedShotLabel(blueprint, target) {
+        const related = productionRelatedShots(blueprint, target);
+        if (!related.length) {
+          return ["Global", "Không gắn trực tiếp vào một shot cụ thể"].join(
+            " | ",
+          );
+        }
+        const numbers = related.map((row) => String(row.index).padStart(2, "0"));
+        const first = related[0];
+        const exact = numbers.length === 1;
+        const range =
+          Number(first.start).toFixed(1) +
+          "-" +
+          Number(first.end).toFixed(1) +
+          "s";
+        if (exact)
+          return `Shot ${numbers[0]}/${String(first.total).padStart(2, "0")} | ${first.id} | ${range}`;
+        return `Asset dùng cho ${related.length} shot | ${numbers.join(", ")} | bắt đầu Shot ${numbers[0]} (${range})`;
+      }
+      function productionRelatedShotCompact(blueprint, target) {
+        const related = productionRelatedShots(blueprint, target);
+        if (!related.length) return "không gắn shot cụ thể";
+        const numbers = related.map((row) => String(row.index).padStart(2, "0"));
+        if (numbers.length === 1)
+          return `Shot ${numbers[0]}/${String(related[0].total).padStart(2, "0")}`;
+        const first = Number(related[0].index);
+        const last = Number(related[related.length - 1].index);
+        const sequential = related.every(
+          (row, index) => Number(row.index) === first + index,
+        );
+        if (sequential && last > first)
+          return `${related.length} shot liên quan (${String(first).padStart(2, "0")}-${String(last).padStart(2, "0")})`;
+        return `${related.length} shot liên quan (${numbers.slice(0, 4).join(", ")}${numbers.length > 4 ? "..." : ""})`;
+      }
+      function productionTaskStage(kind) {
+        if (["Nhân vật", "Toàn thân", "Profile trái", "Profile phải", "Prop", "Bối cảnh"].includes(kind))
+          return "Chuẩn bị reference asset";
+        if (kind === "Anchor shot") return "Khóa composition / anchor";
+        if (kind === "Video shot") return "Generate video shot";
+        if (kind === "Dialogue / voice") return "Speech / dialogue";
+        if (kind === "Sound design") return "Ambient / Foley / sound design";
+        if (kind === "QA shot") return "QA shot và continuity";
+        if (kind === "Soundtrack") return "Nhạc nền toàn phim";
+        if (kind === "Final QA") return "QA toàn phim";
+        if (kind === "Master") return "Master / export";
+        return kind;
+      }
+      function productionTaskSummary(job, blueprint) {
+        const runtime = job.runtime || {};
+        const step = String(runtime.currentStep || "");
+        const target = productionTaskTarget(blueprint, step);
+        const stage = productionTaskStage(target.kind);
+        const take = productionTaskTake(step);
+        const shotLabel = productionRelatedShotCompact(blueprint, target);
+        const takeLabel = take ? " | Take " + take : "";
+        return `${stage}: ${target.title}${takeLabel} | ${shotLabel}`;
+      }
+      function productionTaskDetail(job, blueprint) {
+        const runtime = job.runtime || {};
+        const step = String(runtime.currentStep || "");
+        const target = productionTaskTarget(blueprint, step);
+        const take = productionTaskTake(step);
+        const stage = productionTaskStage(target.kind);
+        const shotLabel = productionRelatedShotLabel(blueprint, target);
+        const title = take ? `${target.title} | Take ${take}` : target.title;
+        const detail = el("section", undefined, "queue-task-detail");
+        const head = el("div", undefined, "queue-task-detail-head");
+        let stateLabel = "CHECKPOINT";
+        if (runtime.progress?.live) stateLabel = "LIVE";
+        if (job.status === "blocked") stateLabel = "BLOCKED";
+        if (job.status === "waiting_external") stateLabel = "WAITING PROVIDER";
+        head.append(
+          el("h4", title),
+          el("span", stateLabel),
+        );
+        const stageBox = el("div", undefined, "queue-task-stage");
+        stageBox.append(
+          el("strong", stage + " | " + shotLabel),
+          el(
+            "span",
+            target.kind === "Prop" ||
+              target.kind === "Nhân vật" ||
+              target.kind === "Bối cảnh" ||
+              target.kind === "Toàn thân" ||
+              target.kind === "Profile trái" ||
+              target.kind === "Profile phải"
+              ? "Đang khóa asset/identity để dùng lại ở các shot liên quan. Đây chưa phải video shot."
+              : "Task đang chạy trực tiếp theo phân cảnh và Blueprint đã duyệt.",
+          ),
+        );
+        detail.append(
+          head,
+          stageBox,
+          el("p", target.description, "queue-task-description"),
+        );
+        const stats = el("div", undefined, "queue-info-stats");
+        const provider = runtime.provider;
+        const attempts = Number(runtime.tasks?.attempts || 0);
+        const attemptsText = attempts ? " · " + attempts + " attempt" : "";
+        const progressText = String(runtime.progress?.label || "");
+        let engine = runtime.modelLane;
+        if (!engine && progressText.includes("H3 Restyle")) {
+          engine = "H3 Restyle adaptive";
+        } else if (!engine && progressText.includes("H3 Image")) {
+          engine = "MiniMax-H3-Image low-memory";
+        } else if (
+          !engine &&
+          ["Nhân vật", "Toàn thân", "Profile trái", "Profile phải"].includes(
+            target.kind,
+          )
+        ) {
+          engine = "FLUX 3 Q8";
+        }
+        engine ||= provider?.name || blueprint.imageEngine?.toUpperCase() || "LOCAL";
+        stats.append(
+          productionInfoStat("Giai đoạn", stage),
+          productionInfoStat("Phân cảnh / shot", shotLabel),
+          productionInfoStat("Model / lane", engine),
+          productionInfoStat(
+            "Bước hiện tại",
+            `${runtime.currentStep || "worker"} | ${runtime.progress?.label || job.status}`,
+          ),
+          productionInfoStat(
+            "Tổng task",
+            `${runtime.tasks?.completed || 0}/${runtime.tasks?.total || 0}${attemptsText}`,
+          ),
+          productionInfoStat(
+            "Take hiện tại",
+            take
+              ? `${take}/${blueprint.takeCount || blueprint.review?.attempts || 1}`
+              : "Không áp dụng",
+          ),
+        );
+        detail.append(stats);
+        if (job.error) detail.append(el("small", job.error, "bad"));
+        return detail;
+      }
+      function productionBeatLines(label, rows) {
+        if (!Array.isArray(rows) || !rows.length) return [];
+        return [
+          blueprintTextBlock(
+            label,
+            rows.map((row) => {
+              if (row && typeof row === "object") {
+                const time =
+                  row.at === undefined
+                    ? ""
+                    : `${Number(row.at).toFixed(1).replace(".0", "")}s — `;
+                return `${time}${row.action || row.description || JSON.stringify(row)}`;
+              }
+              return String(row);
+            }),
+            "list",
+          ),
+        ];
+      }
+      function productionShotInformation(blueprint, shot, open = true) {
+        if (!shot) return [];
+        const bshot = productionShotFromBlueprint(blueprint, shot.id) || {};
+        const cinematic = bshot.cinematic || {};
+        const direction = bshot.direction || {};
+        const dialogue = bshot.dialogue
+          ? formatDialogue(bshot.dialogue)
+          : "Không thoại";
+        const blocks = [
+          blueprintTextBlock("Action / diễn biến", bshot.action || shot.action),
+          blueprintTextBlock("Framing", bshot.framing || shot.framing),
+          blueprintTextBlock("Camera", bshot.camera || shot.camera),
+          blueprintTextBlock("Wardrobe", bshot.wardrobe),
+          blueprintTextBlock("Lighting", bshot.lighting),
+          blueprintTextBlock("Sound & ambience", bshot.sound),
+          blueprintTextBlock("Mục đích diễn xuất", direction.purpose),
+          blueprintTextBlock("Cảm xúc", direction.emotion),
+          blueprintTextBlock(
+            "Screen direction",
+            direction.screenDirection,
+          ),
+          blueprintTextBlock("Start frame", direction.startFrame),
+          blueprintTextBlock("End frame", direction.endFrame),
+          blueprintTextBlock(
+            "Continuity props / wardrobe",
+            {
+              wardrobeIds: direction.wardrobeIds || {},
+              propBefore: direction.propBefore || {},
+              propAfter: direction.propAfter || {},
+              musicGain: direction.musicGain,
+            },
+            "code",
+          ),
+          blueprintTextBlock(
+            "Cinematic language",
+            {
+              transition: cinematic.transition,
+              lensMm: cinematic.lensMm,
+              focus: cinematic.focus,
+              acting: cinematic.acting,
+              soundMode: bshot.soundMode,
+              h3Speed: bshot.h3Speed,
+              motionExpected: bshot.motionExpected,
+              referenceIds: bshot.referenceIds,
+            },
+            "code",
+          ),
+          blueprintTextBlock(
+            "Dialogue",
+            dialogue,
+          ),
+          ...productionBeatLines("Action beats", cinematic.beats),
+          ...productionBeatLines("Audio events", cinematic.audioEvents),
+        ];
+        return [
+          productionInfoDetails(
+            `Shot ${shot.index + 1} · chỉ đạo đầy đủ`,
+            blocks,
+            open,
+          ),
+        ];
+      }
+      function productionProjectInformation(blueprint) {
+        const continuity = blueprint?.continuity || {};
+        const characters = (blueprint?.characters || []).map((character) =>
+          blueprintTextBlock(
+            `Nhân vật · ${character.id} · voice ${character.voice}`,
+            character.description,
+          ),
+        );
+        const locations = (blueprint?.locations || []).map((location) =>
+          blueprintTextBlock(`Bối cảnh · ${location.id}`, location.description),
+        );
+        const props = Object.entries(continuity.props || {}).map(
+          ([id, prop]) =>
+            blueprintTextBlock(
+              `Prop · ${id}`,
+              `${prop.description}\nInitial: ${prop.initial}`,
+            ),
+        );
+        const overview = [
+          blueprintTextBlock("Art direction", blueprint.style),
+          blueprintTextBlock(
+            "Output",
+            `${blueprint.width}×${blueprint.height} · ${blueprint.fps} FPS · ${blueprint.quality.toUpperCase()} · ${blueprint.subtitles} subtitle`,
+          ),
+          blueprintTextBlock(
+            "Model routing",
+            `Image ${blueprint.imageEngine} · video H3/LTX theo shot · ${blueprint.sequence?.mode || "auto"} sequence · tối đa ${blueprint.takeCount || blueprint.review?.attempts || 1} take`,
+          ),
+          blueprintTextBlock(
+            "Soundtrack",
+            `${blueprint.music?.mode || "none"}\n${blueprint.music?.style || ""}`,
+          ),
+          blueprintTextBlock(
+            "QA / audio profile",
+            `${blueprint.review?.mode || "technical"} · threshold ${blueprint.review?.threshold ?? "—"} · ${blueprint.audioProfile || "balanced"}`,
+          ),
+          blueprintTextBlock(
+            "Story beats",
+            (continuity.beats || []).map(
+              (beat) => `${beat.id}: ${beat.purpose}`,
+            ),
+            "list",
+          ),
+        ];
+        return [
+          productionInfoDetails(
+            "Blueprint tổng thể · style, output, music, QA",
+            overview,
+          ),
+          productionInfoDetails(
+            `Nhân vật · ${characters.length}`,
+            characters.length ? characters : [blueprintTextBlock("Nhân vật", "—")],
+          ),
+          productionInfoDetails(
+            `Bối cảnh & props · ${locations.length} location · ${props.length} prop`,
+            [...locations, ...props],
+          ),
+        ];
+      }
+      function productionBlueprintInformation(region, shot) {
+        const blueprint = productionBlueprintCache.get(region.dataset.jobId);
+        const job = region.productionJob || {};
+        if (!blueprint) {
+          const loading = el(
+            "div",
+            region.dataset.blueprintError ||
+              "Đang tải Blueprint đã import để hiển thị camera, lighting, continuity, character, location và audio…",
+            region.dataset.blueprintError
+              ? "queue-blueprint-loading bad"
+              : "queue-blueprint-loading",
+          );
+          return loading;
+        }
+        const panel = el("section", undefined, "queue-blueprint-panel");
+        panel.append(el("h4", "Thông tin production đang dùng"));
+        panel.append(...productionShotInformation(blueprint, shot, true));
+        panel.append(...productionProjectInformation(blueprint));
+        const info = el("div", undefined, "queue-production-info");
+        info.append(productionTaskDetail(job, blueprint), panel);
+        return info;
+      }
+      function loadProductionBlueprint(region, job) {
+        if (
+          productionBlueprintCache.has(job.id) ||
+          productionBlueprintLoads.has(job.id)
+        )
+          return productionBlueprintLoads.get(job.id);
+        const pending = api("/api/job-blueprint/" + job.id)
+          .then((result) => {
+            productionBlueprintCache.set(job.id, result.blueprint);
+            delete region.dataset.blueprintError;
+            const preview = region.productionJob?.productionPreview;
+            if (region.isConnected && preview) {
+              region.dataset.signature = "";
+              drawProductionPreview(region, preview);
+              const card = region.closest(".queue-job");
+              if (card && region.productionJob)
+                updateJobCard(card, region.productionJob);
+            }
+            return result.blueprint;
+          })
+          .catch((error) => {
+            region.dataset.blueprintError =
+              "Không tải được Blueprint: " + (error.message || String(error));
+            const preview = region.productionJob?.productionPreview;
+            if (region.isConnected && preview) {
+              region.dataset.signature = "";
+              drawProductionPreview(region, preview);
+            }
+          })
+          .finally(() => productionBlueprintLoads.delete(job.id));
+        productionBlueprintLoads.set(job.id, pending);
+        return pending;
       }
       function updateJobLog(card, log, expanded) {
         const output = card.querySelector(".queue-job-log");
@@ -5537,6 +6703,285 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
         if (!expanded) return;
         restoreJobLogScroll(card, output, follow, previousScrollTop);
       }
+      function productionShotStatus(shot) {
+        return (
+          {
+            planned: "Kế hoạch",
+            preparing: "Đang chuẩn bị",
+            rendering: "Đang tạo video",
+            reviewing: "QA đang chạy",
+            candidate: "Take tạm",
+            "needs-work": "Cần retake",
+            approved: "Đã QA",
+            blocked: "Bị chặn",
+          }[shot.status] || shot.status
+        );
+      }
+      function productionTakeMedia(take) {
+        return take?.review || take?.picture || take?.raw || null;
+      }
+      function productionTakeByNumber(shot, take) {
+        return shot.takes.find((row) => row.take === Number(take)) || null;
+      }
+      function previewDuration(milliseconds) {
+        if (!Number.isFinite(Number(milliseconds))) return "";
+        const seconds = Math.max(1, Math.round(Number(milliseconds) / 1000));
+        return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      }
+      function selectedProductionPreviewShot(region, preview) {
+        const previousShot = region.dataset.selectedShot;
+        let selected =
+          preview.shots.find((row) => row.id === previousShot) ||
+          preview.shots.find((row) => row.current) ||
+          [...preview.shots].reverse().find((row) => row.anchor || row.takes.length);
+        selected ||= preview.shots[0] || null;
+        return selected;
+      }
+      function selectedProductionPreviewTake(region, shot) {
+        let selected = productionTakeByNumber(
+          shot,
+          region.dataset.selectedTake,
+        );
+        if (!selected) selected = shot.takes.find((row) => row.selected) || null;
+        if (!selected)
+          selected =
+            [...shot.takes].reverse().find((row) => productionTakeMedia(row)) ||
+            null;
+        if (!selected) selected = [...shot.takes].reverse()[0] || null;
+        return selected;
+      }
+      function productionTakeButtonLabel(item) {
+        let label = `Take ${item.take}`;
+        if (item.selected) label += " · đã chọn";
+        else if (item.passed === false) label += " · cần sửa";
+        return label;
+      }
+      function productionTakeQuality(take) {
+        if (take.review) {
+          if (take.selected) return "Đã QA và là take được chọn";
+          return "Preview đã QA";
+        }
+        if (take.passed === false) return "Bản tạm: QA đã phát hiện lỗi";
+        return "Bản tạm: chưa được chấp nhận làm final";
+      }
+      function productionPreviewHead(preview) {
+        const head = el("div", undefined, "queue-production-head");
+        const title = el("strong", "Xem sản phẩm đang tạo");
+        const summary = el(
+          "span",
+          `${preview.approvedShots}/${preview.totalShots} shot đã QA · ${preview.seconds} giây`,
+        );
+        head.append(title, summary);
+        if (preview.final) {
+          const final = el("a", "Phát bản cuối", "secondary");
+          final.href = bridgeUrl(preview.final.url, true);
+          final.target = "_blank";
+          final.rel = "noopener";
+          head.append(final);
+        }
+        return head;
+      }
+      function productionShotCard(region, preview, item, selectedShot) {
+        const button = el("button", undefined, "queue-shot-card");
+        button.type = "button";
+        button.setAttribute(
+          "aria-pressed",
+          String(item.id === selectedShot.id),
+        );
+        const thumb = el("div", undefined, "queue-shot-thumb");
+        if (item.anchor) {
+          const image = el("img");
+          image.loading = "lazy";
+          image.alt = `Anchor shot ${item.index + 1}`;
+          image.src = bridgeUrl(item.anchor.url, true);
+          thumb.append(image);
+        } else {
+          thumb.textContent = String(item.index + 1).padStart(2, "0");
+        }
+        const copy = el("div", undefined, "queue-shot-card-copy");
+        copy.append(
+          el("strong", `Shot ${String(item.index + 1).padStart(2, "0")}`),
+          el("small", `${item.seconds}s · ${productionShotStatus(item)}`),
+        );
+        button.append(thumb, copy);
+        button.onclick = () => {
+          region.dataset.selectedShot = item.id;
+          region.dataset.selectedTake = "";
+          drawProductionPreview(region, preview);
+        };
+        return button;
+      }
+      function productionShotStrip(region, preview, shot) {
+        const strip = el("div", undefined, "queue-shot-strip");
+        strip.setAttribute("aria-label", "Film strip theo shot");
+        for (const item of preview.shots) {
+          strip.append(productionShotCard(region, preview, item, shot));
+        }
+        return strip;
+      }
+      function productionPreviewMedia(shot, take) {
+        const media = el("div", undefined, "queue-shot-media");
+        const chosen = productionTakeMedia(take);
+        if (chosen) {
+          const video = el("video");
+          video.controls = true;
+          video.preload = "metadata";
+          video.playsInline = true;
+          video.crossOrigin = "anonymous";
+          if (shot.anchor) video.poster = bridgeUrl(shot.anchor.url, true);
+          video.src = bridgeUrl(chosen.url, true);
+          media.append(video);
+          return media;
+        }
+        if (shot.anchor) {
+          const image = el("img");
+          image.loading = "eager";
+          image.alt = `Anchor hiện tại của shot ${shot.index + 1}`;
+          image.src = bridgeUrl(shot.anchor.url, true);
+          media.append(image);
+          return media;
+        }
+        const text =
+          shot.status === "planned"
+            ? "Shot đã được lập kế hoạch. Anchor sẽ xuất hiện ngay sau khi bước tham chiếu hoàn tất."
+            : "Đang chuẩn bị asset đầu tiên cho shot này.";
+        media.append(el("div", text, "queue-shot-placeholder"));
+        return media;
+      }
+      function productionPreviewTakeControls(region, preview, shot, take) {
+        const controls = el("div", undefined, "queue-shot-takes");
+        for (const item of shot.takes) {
+          const button = el(
+            "button",
+            productionTakeButtonLabel(item),
+            "secondary",
+          );
+          button.type = "button";
+          button.disabled = !productionTakeMedia(item);
+          button.setAttribute(
+            "aria-pressed",
+            String(Boolean(take && item.take === take.take)),
+          );
+          button.onclick = () => {
+            region.dataset.selectedTake = String(item.take);
+            drawProductionPreview(region, preview);
+          };
+          controls.append(button);
+        }
+        return controls;
+      }
+      function productionPreviewNavigation(region, preview, shot) {
+        const nav = el("div", undefined, "queue-preview-nav");
+        const previous = el("button", "Shot trước", "secondary");
+        const next = el("button", "Shot tiếp", "secondary");
+        previous.disabled = shot.index <= 0;
+        next.disabled = shot.index >= preview.shots.length - 1;
+        previous.onclick = () => {
+          region.dataset.selectedShot = preview.shots[shot.index - 1].id;
+          region.dataset.selectedTake = "";
+          drawProductionPreview(region, preview);
+        };
+        next.onclick = () => {
+          region.dataset.selectedShot = preview.shots[shot.index + 1].id;
+          region.dataset.selectedTake = "";
+          drawProductionPreview(region, preview);
+        };
+        nav.append(previous, next);
+        if (shot.status !== "approved") return nav;
+        const review = el("button", "Mở Review", "secondary");
+        review.onclick = async () => {
+          $("revFolder").value = preview.folder;
+          try {
+            await revLoad();
+            $("revShot").value = shot.id;
+            selectReviewShot();
+            go("review");
+          } catch (error) {
+            showMessage(error.message || String(error), true);
+          }
+        };
+        nav.append(review);
+        return nav;
+      }
+      function productionPreviewSide(region, preview, shot, take) {
+        const side = el("div", undefined, "queue-shot-side");
+        side.append(
+          el("h4", `Shot ${shot.index + 1}: ${shot.framing}`),
+          el("p", shot.action),
+        );
+        const meta = el("div", undefined, "queue-shot-meta");
+        meta.append(
+          el("span", `${shot.start.toFixed(1)}-${shot.end.toFixed(1)}s`),
+          el("span", shot.engine.toUpperCase()),
+          el("span", shot.location),
+          el("span", shot.cast.length ? shot.cast.join(", ") : "không có nhân vật"),
+        );
+        side.append(meta);
+        const takes = productionPreviewTakeControls(region, preview, shot, take);
+        if (takes.childElementCount) side.append(takes);
+        if (take) {
+          const metrics = [
+            productionTakeQuality(take),
+            take.speedLane ? `lane ${take.speedLane}` : "",
+            take.renderMs ? `render ${previewDuration(take.renderMs)}` : "",
+            take.reviewMs ? `QA ${previewDuration(take.reviewMs)}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          side.append(el("p", metrics, "queue-preview-note"));
+          if (take.error) side.append(el("p", take.error, "bad"));
+        } else {
+          side.append(
+            el(
+              "p",
+              "Chưa có take video. Anchor vẫn được giữ để theo dõi chất lượng composition trong khi model đang chạy.",
+              "queue-preview-note",
+            ),
+          );
+        }
+        side.append(productionPreviewNavigation(region, preview, shot));
+        return side;
+      }
+      function productionPreviewInspector(region, preview, shot, take) {
+        const inspector = el("div", undefined, "queue-shot-inspector");
+        inspector.append(
+          productionPreviewMedia(shot, take),
+          productionPreviewSide(region, preview, shot, take),
+        );
+        return inspector;
+      }
+      function drawProductionPreview(region, preview) {
+        const shot = selectedProductionPreviewShot(region, preview);
+        if (!shot) {
+          region.replaceChildren(
+            el("p", "Blueprint chưa có shot để hiển thị.", "muted"),
+          );
+          return;
+        }
+        region.dataset.selectedShot = shot.id;
+        const take = selectedProductionPreviewTake(region, shot);
+        region.dataset.selectedTake = take ? String(take.take) : "";
+        region.replaceChildren(
+          productionPreviewHead(preview),
+          productionShotStrip(region, preview, shot),
+          productionPreviewInspector(region, preview, shot, take),
+          productionBlueprintInformation(region, shot),
+        );
+      }
+      function updateJobProductionPreview(card, preview, job) {
+        const region = card.querySelector('[data-role="production-preview"]');
+        if (!region || !preview) {
+          if (region) region.hidden = true;
+          return;
+        }
+        region.productionJob = job;
+        region.dataset.jobId = job.id;
+        void loadProductionBlueprint(region, job);
+        region.hidden = false;
+        if (region.dataset.signature === preview.signature) return;
+        region.dataset.signature = preview.signature;
+        drawProductionPreview(region, preview);
+      }
       function updateJobCard(card, job) {
         const runtime = job.runtime || {};
         const progress = runtime.progress || {};
@@ -5556,10 +7001,14 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           job.status !== "done"
             ? "true"
             : "false";
+        const blueprint = productionBlueprintCache.get(job.id);
+        let activityLabel =
+          progress.label || runtime.currentStep || displayStatus;
+        if (blueprint) activityLabel = productionTaskSummary(job, blueprint);
+        if (job.control)
+          activityLabel = `Đang dừng ${provider?.name || "worker"}…`;
         card.querySelector('[data-role="activity"]').textContent =
-          job.control
-            ? `Đang dừng ${provider?.name || "worker"}…`
-            : progress.label || runtime.currentStep || displayStatus;
+          activityLabel;
         const bar = card.querySelector('[data-role="task-progress"]');
         const pipelineBar = card.querySelector(
           '[data-role="pipeline-progress"]',
@@ -5595,6 +7044,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           runtimeProviderLabel(provider, runtime);
         card.querySelector('[data-role="eta"]').textContent =
           runtimeEtaLabel(eta);
+        updateJobProductionPreview(card, job.productionPreview, job);
         const updated = progress.live
           ? runtime.observedAt || runtime.updatedAt
           : job.checkpoint?.updatedAt || runtime.updatedAt;
@@ -5631,6 +7081,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
         );
         main.append(heading, status, meta);
         card.append(main);
+        if (job.project) card.append(createJobProjectLocator(job));
 
         const runtime = el("div", undefined, "queue-runtime");
         const runtimeHead = el("div", undefined, "queue-runtime-head");
@@ -5669,6 +7120,14 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
         runtimeMeta.append(provider, eta);
         runtime.append(runtimeHead, progress, pipeline, runtimeMeta);
         card.append(runtime);
+        const production = el("section", undefined, "queue-production");
+        production.dataset.role = "production-preview";
+        production.hidden = true;
+        production.setAttribute(
+          "aria-label",
+          "Kết quả trực tiếp theo từng shot",
+        );
+        card.append(production);
 
         if (
           job.error &&
@@ -5812,15 +7271,39 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
         }
         return changed;
       }
+      function captureJobPreviewView(card) {
+        const region = card?.querySelector('[data-role="production-preview"]');
+        if (!region) return null;
+        return {
+          shot: region.dataset.selectedShot || "",
+          take: region.dataset.selectedTake || "",
+        };
+      }
+      function restoreJobPreviewView(card, job, view) {
+        if (!view || !job.productionPreview) return;
+        const region = card.querySelector('[data-role="production-preview"]');
+        if (!region) return;
+        region.dataset.selectedShot = view.shot;
+        region.dataset.selectedTake = view.take;
+        region.dataset.signature = "";
+        updateJobProductionPreview(card, job.productionPreview, job);
+      }
       function syncJobCard(job) {
         const current = jobCards.get(job.id);
         const signature = jobCardSignature(job);
         if (current && current.dataset.signature === signature) {
           updateJobCard(current, job);
-          return { card: current, previous: current, logView: null, changed: false };
+          return {
+            card: current,
+            previous: current,
+            logView: null,
+            previewView: null,
+            changed: false,
+          };
         }
         const replacement = createJobCard(job);
         const logView = captureJobLogView(current);
+        const previewView = captureJobPreviewView(current);
         const changed = Boolean(current?.isConnected);
         if (changed) current.replaceWith(replacement);
         jobCards.set(job.id, replacement);
@@ -5828,6 +7311,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           card: replacement,
           previous: current,
           logView,
+          previewView,
           changed,
         };
       }
@@ -5843,6 +7327,7 @@ Original emotionally engaging animated short film for a broad audience. Prioriti
           insertionPoint === synced.previous ? synced.card : insertionPoint;
         const moved = placeJobCard(target, synced.card, point);
         restoreJobLogView(synced.card, synced.logView);
+        restoreJobPreviewView(synced.card, job, synced.previewView);
         return {
           insertionPoint: synced.card.nextElementSibling,
           changed: synced.changed || moved,

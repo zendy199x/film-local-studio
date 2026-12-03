@@ -44,6 +44,17 @@ test('native sequence compiler groups exact LTX 5/10s takes and builds five-seco
     assert.equal(groups[0].kind,'ltx-multishot');
     assert.deepEqual(groups[0].shots,['ltx-0','ltx-1']);
 
+    const h3=structuredClone(b);
+    h3.shots=[0,1].map(i=>({...structuredClone(h3.shots[0]),id:'h3-'+i,seconds:5,engine:'h3' as const,dialogue:undefined,soundMode:'native' as const,endKeyframe:false,cinematic:undefined,motionExpected:false,action:'Observe the room and react quietly'}));
+    const short=nativeSequencePlan(h3);
+    assert.equal(short[0].kind,'ltx-multishot');
+    assert.equal(short[0].engine,'h3');
+    const shortOptions={seconds:[30],engines:{ltx:{available:true,qualities:[{key:h3.quality}]}}};
+    const shortOptimized=optimizeNativeSequencePlan(h3,short,shortOptions,'auto');
+    assert.equal(shortOptimized[0].engine,'ltx');
+    assert.equal(shortOptimized[0].requestedEngine,'h3');
+    assert.match(shortOptimized[0].routeReason||'',/native multi-shot/);
+
     b.shots=[0,1,2].map(i=>({...structuredClone(b.shots[0]),id:'one-'+i,seconds:10,engine:'h3' as const,dialogue:undefined,soundMode:'native' as const,endKeyframe:false,cinematic:undefined}));
     b.quality='high';
     const one=nativeSequencePlan(b);
@@ -419,6 +430,40 @@ test('live ETA uses Phosphene tier ranges and exposes uncovered work honestly',(
         if(old.guard===undefined)delete process.env.STUDIO_CINEMATIC_GUARD;else process.env.STUDIO_CINEMATIC_GUARD=old.guard;
         if(old.floor===undefined)delete process.env.STUDIO_CINEMATIC_SCORE_FLOOR;else process.env.STUDIO_CINEMATIC_SCORE_FLOOR=old.floor;
         if(old.speed===undefined)delete process.env.STUDIO_H3_SPEED;else process.env.STUDIO_H3_SPEED=old.speed;
+    }
+});
+
+test('adaptive H3 ETA includes one High Fast take and Best v1.3 escalation budget',()=>{
+    const b=validate(sample());
+    b.quality='high';
+    b.sequence={mode:'per-shot'};
+    b.takeCount=3;
+    b.review={mode:'vision',attempts:3,threshold:.82};
+    b.shots=[{...structuredClone(b.shots[0]),id:'adaptive',engine:'h3',seconds:5,dialogue:undefined,soundMode:'native',endKeyframe:false,cinematic:undefined}];
+    const old={guard:process.env.STUDIO_CINEMATIC_GUARD,floor:process.env.STUDIO_CINEMATIC_SCORE_FLOOR,speed:process.env.STUDIO_H3_SPEED,v13:process.env.STUDIO_H3_TURBO_V13};
+    process.env.STUDIO_CINEMATIC_GUARD='1';
+    process.env.STUDIO_CINEMATIC_SCORE_FLOOR='0.82';
+    process.env.STUDIO_H3_SPEED='auto';
+    process.env.STUDIO_H3_TURBO_V13='auto';
+    try{
+        const estimate=estimateProduction(b,{
+            h3:{
+                tristep:{available:true,supported:true},
+                v13:{available:true},
+                tiers:[{quality:'high',seconds:5,eta_min:101.05,tristep_min_i2v:27,v13_min:43.5,available:true,dense:false}]
+            }
+        });
+        assert.ok(estimate);
+        assert.equal(estimate.h3VideoMinutes,27);
+        assert.equal(estimate.h3VideoMinutesMaximum,114);
+        assert.equal(estimate.speed,'tristep');
+        assert.equal(estimate.h3VideoJobs,1);
+        assert.equal(estimate.h3VideoJobsMaximum,3);
+    }finally{
+        if(old.guard===undefined)delete process.env.STUDIO_CINEMATIC_GUARD;else process.env.STUDIO_CINEMATIC_GUARD=old.guard;
+        if(old.floor===undefined)delete process.env.STUDIO_CINEMATIC_SCORE_FLOOR;else process.env.STUDIO_CINEMATIC_SCORE_FLOOR=old.floor;
+        if(old.speed===undefined)delete process.env.STUDIO_H3_SPEED;else process.env.STUDIO_H3_SPEED=old.speed;
+        if(old.v13===undefined)delete process.env.STUDIO_H3_TURBO_V13;else process.env.STUDIO_H3_TURBO_V13=old.v13;
     }
 });
 
@@ -1209,7 +1254,7 @@ test('Ollama request aborts within realtime control window',async()=>{
     const server=createHttpServer(async(req,res)=>{
         if(req.url==='/api/tags'){
             res.setHeader('content-type','application/json');
-            res.end(JSON.stringify({models:[{name:'qwen2.5vl:7b',size:1}]}));
+            res.end(JSON.stringify({models:[{name:'qwen3-vl:4b-instruct',size:1}]}));
             return;
         }
         await sleep(800);

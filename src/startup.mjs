@@ -20,7 +20,7 @@ export function startupConfig(env=process.env) {
     if(!loopback&&url.protocol!=='https:')throw new Error('STUDIO_WEB_URL must use HTTPS for hosted deployments');
     if(url.username||url.password||url.hash)throw new Error('STUDIO_WEB_URL cannot contain credentials or a fragment');
   }
-  return {provider,port,seconds,webUrl,comfyEnabled:env.STUDIO_ENABLE_COMFYUI==='1',comfy:loopbackURL(env.COMFYUI_URL||'http://127.0.0.1:8188'),comfyApp:env.STUDIO_COMFYUI_APP||'ComfyUI',ollama:loopbackURL(env.STUDIO_OLLAMA_URL||'http://127.0.0.1:11434'),phosphene:env.PHOSPHENE_URL?loopbackURL(env.PHOSPHENE_URL):'',vision:env.STUDIO_VISION_MODEL||'qwen2.5vl:7b',director:env.STUDIO_DIRECTOR_MODEL||'qwen2.5:14b',openBrowser:env.STUDIO_OPEN_BROWSER!=='0',autostart:env.STUDIO_AUTOSTART_APPS!=='0',phospheneApp:env.STUDIO_PHOSPHENE_APP||'Phosphene',ollamaApp:env.STUDIO_OLLAMA_APP||'Ollama'};
+  return {provider,port,seconds,webUrl,comfyEnabled:env.STUDIO_ENABLE_COMFYUI==='1',comfy:loopbackURL(env.COMFYUI_URL||'http://127.0.0.1:8188'),comfyApp:env.STUDIO_COMFYUI_APP||'ComfyUI',ollama:loopbackURL(env.STUDIO_OLLAMA_URL||'http://127.0.0.1:11434'),phosphene:env.PHOSPHENE_URL?loopbackURL(env.PHOSPHENE_URL):'',vision:env.STUDIO_VISION_MODEL||'qwen3-vl:4b-instruct',director:env.STUDIO_DIRECTOR_MODEL||'qwen2.5:14b',openBrowser:env.STUDIO_OPEN_BROWSER!=='0',autostart:env.STUDIO_AUTOSTART_APPS!=='0',phospheneApp:env.STUDIO_PHOSPHENE_APP||'Phosphene',ollamaApp:env.STUDIO_OLLAMA_APP||'Ollama'};
 }
 export async function poll(probe,{seconds=60,interval=1000,now=Date.now,delay=sleep}={}) {
   const deadline=now()+seconds*1000;
